@@ -1,0 +1,8 @@
+# Накладывается на основной application.yaml. Значения вымышленные.
+spring:
+  mail:
+    host: localhost
+mezun:
+  access-code-pepper: test-pepper-test-pepper-test-pepper
+  web-base-url: http://web.test
+  mail-from: no-reply@mezun.example

@@ -1,8 +1,10 @@
+import { apiBaseUrl } from "./api-base.ts";
+
 export type ApiStatus = "up" | "down";
 
 /** Вызывается на сервере. Любой сбой, включая таймаут, означает «не отвечает». */
 export async function fetchApiStatus(
-  baseUrl = process.env.API_INTERNAL_URL ?? "http://localhost:8080",
+  baseUrl = apiBaseUrl(),
 ): Promise<ApiStatus> {
   try {
     const response = await fetch(new URL("/actuator/health", baseUrl), {

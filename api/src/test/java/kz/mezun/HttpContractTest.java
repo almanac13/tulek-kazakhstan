@@ -29,6 +29,8 @@ import org.springframework.web.bind.annotation.RestController;
 @Import({PostgresTestConfiguration.class, HttpContractTest.ProbeController.class})
 class HttpContractTest {
 
+  private static final String USER_ID = "00000000-0000-7000-8000-000000000999";
+
   @Autowired private MockMvc mvc;
   @Autowired private ObjectProvider<UserDetailsService> userDetailsServices;
 
@@ -48,7 +50,7 @@ class HttpContractTest {
 
   @Test
   void otherActuatorEndpointsAreNotExposed() throws Exception {
-    mvc.perform(get("/actuator/env").with(user("someone"))).andExpect(status().isNotFound());
+    mvc.perform(get("/actuator/env").with(user(USER_ID))).andExpect(status().isNotFound());
   }
 
   @Test
@@ -62,29 +64,44 @@ class HttpContractTest {
 
   @Test
   void unknownRouteIsNotFoundProblem() throws Exception {
-    mvc.perform(get("/api/v1/anything").with(user("someone")))
+    mvc.perform(get("/api/v1/anything").with(user(USER_ID)))
         .andExpect(status().isNotFound())
         .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON));
   }
 
   @Test
   void postWithoutCsrfTokenIsForbidden() throws Exception {
-    mvc.perform(post("/test/echo").with(user("someone")))
+    mvc.perform(post("/test/echo").with(user(USER_ID)))
         .andExpect(status().isForbidden())
         .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON));
-    mvc.perform(post("/test/echo").with(user("someone")).with(csrf())).andExpect(status().isOk());
+    mvc.perform(post("/test/echo").with(user(USER_ID)).with(csrf())).andExpect(status().isOk());
+  }
+
+  /** Как это делает браузер: токен из cookie возвращается в заголовке. */
+  @Test
+  void csrfTokenFromCookieIsAccepted() throws Exception {
+    var cookie =
+        mvc.perform(get("/api/v1/auth/csrf"))
+            .andExpect(status().isNoContent())
+            .andReturn()
+            .getResponse()
+            .getCookie("XSRF-TOKEN");
+    mvc.perform(
+            post("/api/v1/auth/logout").cookie(cookie).header("X-XSRF-TOKEN", cookie.getValue()))
+        .andExpect(status().isNoContent());
+    mvc.perform(post("/api/v1/auth/logout").cookie(cookie)).andExpect(status().isForbidden());
   }
 
   @Test
   void accessDeniedInControllerIsForbiddenProblem() throws Exception {
-    mvc.perform(get("/test/denied").with(user("someone")))
+    mvc.perform(get("/test/denied").with(user(USER_ID)))
         .andExpect(status().isForbidden())
         .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON));
   }
 
   @Test
   void unexpectedErrorDoesNotLeakDetails() throws Exception {
-    mvc.perform(get("/test/failure").with(user("someone")))
+    mvc.perform(get("/test/failure").with(user(USER_ID)))
         .andExpect(status().isInternalServerError())
         .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
         .andExpect(content().string(Matchers.not(Matchers.containsString("secret detail"))));

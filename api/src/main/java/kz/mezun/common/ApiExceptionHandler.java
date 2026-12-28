@@ -2,8 +2,11 @@ package kz.mezun.common;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -20,6 +23,26 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
   @ExceptionHandler({AccessDeniedException.class, AuthenticationException.class})
   void passToSecurity(RuntimeException e) {
     throw e;
+  }
+
+  @ExceptionHandler(ApiException.class)
+  ResponseEntity<ProblemDetail> expected(ApiException e) {
+    ProblemDetail problem = ProblemDetail.forStatus(e.status());
+    problem.setProperty("code", e.code());
+    var response = ResponseEntity.status(e.status());
+    if (e.retryAfterSeconds() > 0) {
+      response.header(HttpHeaders.RETRY_AFTER, Long.toString(e.retryAfterSeconds()));
+    }
+    return response.body(problem);
+  }
+
+  /** Одновременные запросы, которые остановило ограничение базы. Текст ошибки содержит данные. */
+  @ExceptionHandler(DataIntegrityViolationException.class)
+  ProblemDetail conflict(DataIntegrityViolationException e) {
+    log.warn("Data integrity violation");
+    ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.CONFLICT);
+    problem.setProperty("code", "conflict");
+    return problem;
   }
 
   @ExceptionHandler(Exception.class)

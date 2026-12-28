@@ -11,25 +11,25 @@ async function expectNoSidewaysScroll(page: Page) {
 }
 
 test("показывает, что api работает", async ({ page }) => {
-  await page.goto(`${working}/ru`);
-  await expect(page.getByRole("status")).toContainText("Работает");
+  await page.goto(`${working}/ru/status`);
+  await expect(page.getByRole("status").filter({ hasText: "Сервер API" })).toContainText("Работает");
   await expectNoSidewaysScroll(page);
 });
 
 test("показывает, что api не отвечает", async ({ page }) => {
-  await page.goto(`${apiDown}/ru`);
-  await expect(page.getByRole("status")).toContainText("Не отвечает");
+  await page.goto(`${apiDown}/ru/status`);
+  await expect(page.getByRole("status").filter({ hasText: "Сервер API" })).toContainText("Не отвечает");
   await expectNoSidewaysScroll(page);
 });
 
 test("язык переключается с клавиатуры", async ({ page }) => {
-  await page.goto(`${working}/ru`);
+  await page.goto(`${working}/ru/status`);
   const kazakh = page.getByRole("link", { name: "Қазақша" });
   await kazakh.focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(`${working}/kk`);
   await expect(page.locator("html")).toHaveAttribute("lang", "kk");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Сервис күйі");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Лицей түлектері, өз адамдарымыз");
   await expectNoSidewaysScroll(page);
 });
 

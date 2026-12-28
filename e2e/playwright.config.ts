@@ -5,7 +5,7 @@ const web = (port: number, apiUrl: string) => ({
   command: `npm run start -- -p ${port}`,
   cwd: "../web",
   env: { API_INTERNAL_URL: apiUrl },
-  url: `http://localhost:${port}/ru`,
+  url: `http://localhost:${port}/ru/status`,
   reuseExistingServer: false,
 });
 

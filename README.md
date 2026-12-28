@@ -2,7 +2,7 @@
 
 Закрытая платформа для выпускников лицеев. Правила проекта лежат в [CLAUDE.md](CLAUDE.md), принятые решения в [docs/decisions.md](docs/decisions.md).
 
-Сейчас готов этап 1: основа. Регистрации, входа и страниц продукта ещё нет.
+Сейчас готов этап 2: коды лицеев, регистрация, вход и проверка заявок.
 
 ## Что установить
 
@@ -16,7 +16,7 @@ Maven ставить не нужно, его скачает `./mvnw`. На Windo
 
 Команды выполняются из корня репозитория.
 
-1. Создайте `.env` со случайными локальными паролями:
+1. Создайте `.env` со случайными локальными паролями. Если `.env` уже есть, скрипт допишет только недостающее:
 
    ```bash
    infra/scripts/init-env.sh
@@ -40,7 +40,18 @@ Maven ставить не нужно, его скачает `./mvnw`. На Windo
    cd web && npm ci && npm run dev
    ```
 
-5. Откройте <http://localhost:3000>. На странице должно быть «Сервер API: Работает». Остановите API, нажмите «Проверить снова», и статус сменится на «Не отвечает».
+5. Откройте <http://localhost:3000>. Состояние API видно на <http://localhost:3000/ru/status>.
+
+## Пройти путь заявки руками
+
+1. На главной нажмите «У меня есть код» и введите `LOCAL-TLP`.
+2. Заполните форму с любым вымышленным email.
+3. Откройте письмо в Mailpit: <http://localhost:8025>, перейдите по ссылке и подтвердите email.
+4. Войдите: заявка на проверке.
+5. В другом браузере или в приватном окне войдите как `ambassador@mezun.example` и подтвердите заявку.
+6. Обновите страницу первого пользователя: доступ открыт, выдан MEZUN ID.
+
+Коды для профиля `local`: `LOCAL-TLP`, `LOCAL-SMR`, `LOCAL-BRS`. Если сменить код в админке, прежний перестанет работать.
 
 ## Адреса
 
@@ -56,12 +67,13 @@ Maven ставить не нужно, его скачает `./mvnw`. На Windo
 
 ## Вымышленные пользователи
 
-Загружаются только в профиле `local`. Пароль у всех `mezun-local-2026`. Войти под ними можно будет после этапа 2.
+Загружаются только в профиле `local`. Пароль у всех `mezun-local-2026`.
 
 | Email | Статус | Роль |
 |---|---|---|
 | `super.admin@mezun.example` | approved | SUPER_ADMIN |
-| `school.admin@mezun.example` | approved | SCHOOL_ADMIN |
+| `school.admin@mezun.example` | approved | SCHOOL_ADMIN, «Тулпар» |
+| `staff.admin@mezun.example` | нет членства | SCHOOL_ADMIN, «Самрук» |
 | `ambassador@mezun.example` | approved | AMBASSADOR |
 | `approved@mezun.example` | approved | |
 | `pending@mezun.example` | pending | |
@@ -94,7 +106,7 @@ cd web && npm run lint && npm run typecheck && npm test && npm run build
 cd e2e && npm ci && npx playwright install chromium && npm test
 ```
 
-Типы из OpenAPI (API должен быть запущен):
+Типы из OpenAPI. Обновляйте после изменений API, CI сверяет их с кодом. API должен быть запущен:
 
 ```bash
 cd web && npm run api:types

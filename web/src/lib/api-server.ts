@@ -1,0 +1,40 @@
+import "server-only";
+import { getLocale } from "next-intl/server";
+import { cookies } from "next/headers";
+import { cache } from "react";
+import { redirect } from "@/i18n/navigation";
+import { apiBaseUrl } from "./api-base";
+import type { components } from "./api-types";
+
+export type Me = components["schemas"]["Me"];
+
+async function request(path: string): Promise<Response> {
+  const session = (await cookies()).get("MEZUN_SESSION");
+  return fetch(new URL(`/api/v1${path}`, apiBaseUrl()), {
+    headers: session ? { Cookie: `MEZUN_SESSION=${session.value}` } : {},
+    cache: "no-store",
+    signal: AbortSignal.timeout(5000),
+  });
+}
+
+/** Кто вошёл, или null для гостя и заблокированного. Сбой api выбрасывает ошибку. */
+export const getMe = cache(async (): Promise<Me | null> => {
+  if (!(await cookies()).has("MEZUN_SESSION")) return null;
+  const response = await request("/me");
+  if (response.status === 401 || response.status === 403) return null;
+  if (!response.ok) throw new Error(`GET /me: ${response.status}`);
+  return (await response.json()) as Me;
+});
+
+/** Гостя отправляет на страницу входа. */
+export async function requireMe(): Promise<Me> {
+  const me = await getMe();
+  if (!me) return redirect({ href: "/login", locale: await getLocale() });
+  return me;
+}
+
+export async function apiGet<T>(path: string): Promise<T> {
+  const response = await request(path);
+  if (!response.ok) throw new Error(`GET ${path.split("?")[0]}: ${response.status}`);
+  return (await response.json()) as T;
+}

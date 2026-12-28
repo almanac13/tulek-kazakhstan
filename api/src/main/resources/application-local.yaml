@@ -7,9 +7,24 @@ spring:
   flyway:
     # db/local содержит вымышленные данные и подключается только здесь.
     locations: classpath:db/migration,classpath:db/local
+  mail:
+    # Mailpit.
+    host: localhost
+    port: 1025
+    properties:
+      mail.smtp.auth: false
+      mail.smtp.starttls.required: false
 
 server:
   address: 127.0.0.1
+  servlet:
+    session:
+      cookie:
+        secure: false
+
+mezun:
+  web-base-url: http://localhost:3000
+  mail-from: no-reply@mezun.example
 
 springdoc:
   api-docs:

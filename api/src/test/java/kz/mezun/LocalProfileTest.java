@@ -1,7 +1,9 @@
 package kz.mezun;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -10,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
@@ -38,15 +41,27 @@ class LocalProfileTest {
             db.sql("select distinct status from memberships order by 1").query(String.class).list())
         .containsExactly("approved", "blocked", "pending", "rejected");
     assertThat(db.sql("select role from role_assignments order by 1").query(String.class).list())
-        .containsExactly("AMBASSADOR", "SCHOOL_ADMIN", "SUPER_ADMIN");
+        .containsExactly("AMBASSADOR", "SCHOOL_ADMIN", "SCHOOL_ADMIN", "SUPER_ADMIN");
   }
 
   @Test
   void documentedPasswordMatchesSeed() {
     var encoder = Argon2PasswordEncoder.defaultsForSpringSecurity_v5_8();
     assertThat(db.sql("select password_hash from users").query(String.class).list())
-        .hasSize(7)
+        .hasSize(8)
         .allMatch(hash -> encoder.matches("mezun-local-2026", hash));
+  }
+
+  @Test
+  void documentedAccessCodesWork() throws Exception {
+    for (String code : new String[] {"LOCAL-TLP", "LOCAL-SMR", "LOCAL-BRS"}) {
+      mvc.perform(
+              post("/api/v1/access-codes/verify")
+                  .with(csrf())
+                  .contentType(MediaType.APPLICATION_JSON)
+                  .content("{\"code\": \"" + code + "\"}"))
+          .andExpect(status().isOk());
+    }
   }
 
   @Test

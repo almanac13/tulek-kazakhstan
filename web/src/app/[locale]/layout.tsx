@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { LocaleSwitch } from "@/components/locale-switch";
+import { MainNav } from "@/components/main-nav";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
@@ -30,6 +31,9 @@ export default async function LocaleLayout({ children, params }: Props) {
                 {t("title")}
               </Link>
               <LocaleSwitch current={locale} />
+              <Suspense>
+                <MainNav />
+              </Suspense>
             </div>
           </header>
           <main className="mx-auto max-w-3xl px-4 py-10">{children}</main>

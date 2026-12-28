@@ -80,6 +80,8 @@ jobs:
         working-directory: web
         run: |
           npm ci
+          npm run api:types
+          git diff --exit-code src/lib/api-types.ts
           npm run build
       - name: Playwright
         working-directory: e2e

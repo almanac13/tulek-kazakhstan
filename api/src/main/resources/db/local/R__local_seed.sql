@@ -86,3 +86,21 @@ insert into consents (user_id, consent_type, text_version) values
     ('00000000-0000-7000-8300-000000000007', 'age_18', 'draft-1')
 on conflict do nothing;
 
+-- Номера 0001-0007 уже заняты строками выше.
+update generations set last_mezun_number = greatest(last_mezun_number, 7)
+where id = '00000000-0000-7000-8200-000000000013';
+
+-- Админ лицея без членства: сотрудник, который не выпускник.
+insert into users (id, email, password_hash, email_verified_at)
+select '00000000-0000-7000-8300-000000000008', 'staff.admin@mezun.example', password_hash, now()
+from users where id = '00000000-0000-7000-8300-000000000001'
+on conflict do nothing;
+
+insert into profiles (user_id, full_name) values
+    ('00000000-0000-7000-8300-000000000008', 'Жанна Сотрудникова')
+on conflict do nothing;
+
+insert into role_assignments (user_id, role, scope_type, scope_id, granted_by) values
+    ('00000000-0000-7000-8300-000000000008', 'SCHOOL_ADMIN', 'school',
+     '00000000-0000-7000-8100-000000000002', '00000000-0000-7000-8300-000000000001')
+on conflict do nothing;
