@@ -3,12 +3,10 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { CodeStep, SchoolFields, type CheckedCode } from "@/components/code-step";
-import { Button, Checkbox, Field, FormError, text, useSubmit } from "@/components/form";
+import { CONSENT_VERSION, ConsentFields } from "@/components/consent-fields";
+import { Button, Field, FormError, text, useSubmit } from "@/components/form";
 import { Done, PageTitle, TextLink } from "@/components/page";
 import { post, type Schemas } from "@/lib/api-client";
-
-/** Меняется вместе с register.consentText и mezun.consent-version в api. */
-const CONSENT_VERSION = "draft-1";
 
 export function RegisterFlow() {
   const t = useTranslations();
@@ -66,12 +64,7 @@ export function RegisterFlow() {
             maxLength={128}
             autoComplete="new-password"
           />
-          <Checkbox label={t("register.adult")} name="adult" required />
-          <Checkbox label={t("register.consent")} name="consent" required />
-          <details>
-            <summary className="cursor-pointer py-2 text-brand">{t("register.consentTitle")}</summary>
-            <p className="text-slate-700">{t("register.consentText")}</p>
-          </details>
+          <ConsentFields />
           <FormError code={error} />
           <Button type="submit" pending={pending}>
             {t("register.submit")}

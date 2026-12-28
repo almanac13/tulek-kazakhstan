@@ -64,6 +64,17 @@ public final class Access {
         || holds(Role.SUPER_ADMIN, school.organizationId());
   }
 
+  /** Список выпускников лицея: подтверждённые выпускники этого лицея и его админы. */
+  public boolean canViewAlumni(SchoolInfo school) {
+    return canAdminister(school)
+        || (hasStatus(membership, MembershipStatus.approved) && belongsTo(school));
+  }
+
+  /** Подал заявку в этот лицей, даже если её ещё не подтвердили. */
+  public boolean belongsTo(SchoolInfo school) {
+    return membership != null && membership.generation().school().id().equals(school.id());
+  }
+
   List<UUID> scopes(Role role) {
     return roles.stream().filter(grant -> grant.role() == role).map(RoleGrant::scopeId).toList();
   }

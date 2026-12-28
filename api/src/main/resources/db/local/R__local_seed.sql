@@ -104,3 +104,19 @@ insert into role_assignments (user_id, role, scope_type, scope_id, granted_by) v
     ('00000000-0000-7000-8300-000000000008', 'SCHOOL_ADMIN', 'school',
      '00000000-0000-7000-8100-000000000002', '00000000-0000-7000-8300-000000000001')
 on conflict do nothing;
+
+-- Профили для списка выпускников. Заполненный руками профиль не меняется.
+update profiles p set city = v.city, job = v.job, industry = v.industry, skills = v.skills,
+    contacts = jsonb_build_object('phone', v.phone), privacy = v.privacy::jsonb
+from (values
+    ('00000000-0000-7000-8300-000000000002'::uuid, 'Вымышленск', 'Учитель физики', 'education',
+     array['Физика', 'Кураторство'], '+7 700 000 00 02',
+     '{"showPhone": true, "showEmail": true, "showCity": true}'),
+    ('00000000-0000-7000-8300-000000000003', 'Примерск', 'Разработчик', 'it',
+     array['Java', 'SQL'], '+7 700 000 00 03',
+     '{"showPhone": false, "showEmail": true, "showCity": true}'),
+    ('00000000-0000-7000-8300-000000000004', 'Тайноград', 'Врач', 'medicine',
+     array['Хирургия'], '+7 700 000 00 04',
+     '{"showPhone": false, "showEmail": false, "showCity": false}')
+) as v (user_id, city, job, industry, skills, phone, privacy)
+where p.user_id = v.user_id and p.city is null and p.job is null and p.industry is null;

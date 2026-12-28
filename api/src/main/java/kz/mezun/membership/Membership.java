@@ -73,7 +73,7 @@ class Membership {
   }
 
   MembershipInfo info(GenerationInfo generation) {
-    return new MembershipInfo(id, status, generation, className, mezunId, rejectionReason);
+    return new MembershipInfo(id, userId, status, generation, className, mezunId, rejectionReason);
   }
 
   UUID id() {

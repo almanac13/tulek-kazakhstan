@@ -27,14 +27,24 @@ async function errorCode(response: Response): Promise<string> {
   return "generic";
 }
 
-export async function post<Result = void>(path: string, body?: object): Promise<Result> {
+type Method = "POST" | "PUT" | "PATCH" | "DELETE";
+
+/** FormData уходит как файл, остальное как JSON. */
+export async function send<Result = void>(method: Method, path: string, body?: object): Promise<Result> {
   if (!csrfToken()) await fetch("/api/v1/auth/csrf");
+  const headers: Record<string, string> = { "X-XSRF-TOKEN": csrfToken() ?? "" };
+  const isForm = body instanceof FormData;
+  if (!isForm) headers["Content-Type"] = "application/json";
   const response = await fetch(`/api/v1${path}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "X-XSRF-TOKEN": csrfToken() ?? "" },
-    body: body ? JSON.stringify(body) : undefined,
+    method,
+    headers,
+    body: isForm ? body : body && JSON.stringify(body),
   });
   if (!response.ok) throw new ApiError(await errorCode(response));
   const text = await response.text();
   return (text ? JSON.parse(text) : undefined) as Result;
+}
+
+export function post<Result = void>(path: string, body?: object): Promise<Result> {
+  return send<Result>("POST", path, body);
 }

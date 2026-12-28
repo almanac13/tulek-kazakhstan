@@ -1,6 +1,7 @@
 import "server-only";
 import { getLocale } from "next-intl/server";
 import { cookies } from "next/headers";
+import { notFound } from "next/navigation";
 import { cache } from "react";
 import { redirect } from "@/i18n/navigation";
 import { apiBaseUrl } from "./api-base";
@@ -26,6 +27,14 @@ export const getMe = cache(async (): Promise<Me | null> => {
   return (await response.json()) as Me;
 });
 
+export function isAdmin(me: Me): boolean {
+  return me.roles.some((grant) => grant.role !== "AMBASSADOR");
+}
+
+export function canSeeAlumni(me: Me): boolean {
+  return isAdmin(me) || me.memberships.some((membership) => membership.status === "approved");
+}
+
 /** Гостя отправляет на страницу входа. */
 export async function requireMe(): Promise<Me> {
   const me = await getMe();
@@ -33,8 +42,10 @@ export async function requireMe(): Promise<Me> {
   return me;
 }
 
+/** Чужой или несуществующий объект показывает страницу 404. */
 export async function apiGet<T>(path: string): Promise<T> {
   const response = await request(path);
+  if (response.status === 404) notFound();
   if (!response.ok) throw new Error(`GET ${path.split("?")[0]}: ${response.status}`);
   return (await response.json()) as T;
 }

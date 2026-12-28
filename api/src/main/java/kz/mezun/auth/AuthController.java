@@ -57,6 +57,20 @@ class AuthController {
     }
   }
 
+  record AcceptInvitationRequest(
+      @NotBlank @Size(max = 100) String token,
+      @NotBlank @Size(max = 120) String fullName,
+      @NotNull @Size(min = 10, max = 128) String password,
+      @NotNull @AssertTrue Boolean adult,
+      @NotNull @AssertTrue Boolean consent,
+      @NotBlank String consentVersion) {
+
+    @Override
+    public String toString() {
+      return "AcceptInvitationRequest";
+    }
+  }
+
   record TokenRequest(@NotBlank @Size(max = 100) String token) {
 
     @Override
@@ -98,6 +112,7 @@ class AuthController {
   private final Registrations registrations;
   private final Login login;
   private final PasswordResets resets;
+  private final Invitations invitations;
   private final RateLimiter limiter;
   private final MezunProperties properties;
 
@@ -107,6 +122,7 @@ class AuthController {
       Registrations registrations,
       Login login,
       PasswordResets resets,
+      Invitations invitations,
       RateLimiter limiter,
       MezunProperties properties) {
     this.codes = codes;
@@ -114,6 +130,7 @@ class AuthController {
     this.registrations = registrations;
     this.login = login;
     this.resets = resets;
+    this.invitations = invitations;
     this.limiter = limiter;
     this.properties = properties;
   }
@@ -127,9 +144,7 @@ class AuthController {
   @ResponseStatus(HttpStatus.ACCEPTED)
   void register(@Valid @RequestBody RegisterRequest body, HttpServletRequest request) {
     var school = codes.verify(body.code(), ClientAddress.of(request));
-    if (!properties.consentVersion().equals(body.consentVersion())) {
-      throw ApiException.conflict("consent_outdated");
-    }
+    requireCurrentConsent(body.consentVersion());
     var generation =
         directory
             .generation(school.id(), body.graduationYear())
@@ -150,6 +165,15 @@ class AuthController {
   @ResponseStatus(HttpStatus.NO_CONTENT)
   void verifyEmail(@Valid @RequestBody TokenRequest body) {
     registrations.confirm(body.token());
+  }
+
+  /** Аккаунт по приглашению на роль. Код лицея не нужен, заявка не создаётся. */
+  @PostMapping("/accept-invitation")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  void acceptInvitation(@Valid @RequestBody AcceptInvitationRequest body) {
+    requireCurrentConsent(body.consentVersion());
+    invitations.accept(
+        body.token(), body.fullName().strip(), body.password(), body.consentVersion());
   }
 
   @PostMapping("/login")
@@ -193,6 +217,12 @@ class AuthController {
   @ResponseStatus(HttpStatus.NO_CONTENT)
   void resetPassword(@Valid @RequestBody ResetPasswordRequest body) {
     resets.reset(body.token(), body.password());
+  }
+
+  private void requireCurrentConsent(String version) {
+    if (!properties.consentVersion().equals(version)) {
+      throw ApiException.conflict("consent_outdated");
+    }
   }
 
   /** Не зависит от того, есть ли такой email, поэтому и 429 ничего не раскрывает. */

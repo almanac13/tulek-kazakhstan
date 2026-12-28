@@ -57,6 +57,10 @@ class AccountMail {
     publish(to, locale, "reset", "/reset-password#token=" + token);
   }
 
+  void invitation(String to, MailLocale locale, String token) {
+    publish(to, locale, "invite", "/accept-invitation#token=" + token);
+  }
+
   private void publish(String to, MailLocale locale, String key, String path) {
     String link = properties.webBaseUrl() + "/" + locale.name() + path;
     events.publishEvent(

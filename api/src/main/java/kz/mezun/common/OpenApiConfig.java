@@ -10,8 +10,12 @@ import org.springframework.context.annotation.Configuration;
 @Configuration(proxyBeanMethods = false)
 class OpenApiConfig {
 
+  /** Отмечает поле, которого в ответе может не быть совсем. */
+  static final String OPTIONAL = "x-optional";
+
   /**
    * Поля записей есть в JSON всегда, пустые приходят как null. Так типы в web получаются точными.
+   * Исключение: поля с пометкой {@link OptionalField}.
    */
   @Bean
   OpenApiCustomizer everyPropertyIsRequired() {
@@ -23,7 +27,12 @@ class OpenApiConfig {
         Map<?, ?> properties = schema.getProperties();
         if (properties != null) {
           var names = new ArrayList<String>();
-          properties.keySet().forEach(name -> names.add(name.toString()));
+          properties.forEach((name, property) -> {
+            var extensions = ((Schema<?>) property).getExtensions();
+            if (extensions == null || !extensions.containsKey(OPTIONAL)) {
+              names.add(name.toString());
+            }
+          });
           schema.setRequired(names);
         }
       }

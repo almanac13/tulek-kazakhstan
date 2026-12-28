@@ -5,6 +5,7 @@ import kz.mezun.organization.GenerationInfo;
 
 public record MembershipInfo(
     UUID id,
+    UUID userId,
     MembershipStatus status,
     GenerationInfo generation,
     String className,

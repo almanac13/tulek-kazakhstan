@@ -39,10 +39,17 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
 
 server:
   # Адрес клиента берётся из X-Forwarded-For только от прокси во внутренней сети.
   forward-headers-strategy: native
+  tomcat:
+    # Иначе на слишком большой файл браузер увидит обрыв соединения вместо ответа 413.
+    max-swallow-size: 20MB
   error:
     include-message: never
     include-stacktrace: never
@@ -60,6 +67,17 @@ mezun:
   mail-from: ${MAIL_FROM}
   # Версия текста согласия. Меняется вместе с текстом в web/messages.
   consent-version: draft-1
+  storage:
+    endpoint: ${S3_ENDPOINT}
+    region: ${S3_REGION:us-east-1}
+    bucket: ${S3_BUCKET}
+    access-key: ${S3_ACCESS_KEY}
+    secret-key: ${S3_SECRET_KEY}
+  # Первый запуск на пустом сервере. Когда SUPER_ADMIN уже есть, ничего не делает.
+  bootstrap:
+    organization-name: ${BOOTSTRAP_ORGANIZATION_NAME:}
+    organization-domain: ${BOOTSTRAP_ORGANIZATION_DOMAIN:}
+    super-admin-email: ${BOOTSTRAP_SUPER_ADMIN_EMAIL:}
 
 management:
   health:

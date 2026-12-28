@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { getMe } from "@/lib/api-server";
+import { canSeeAlumni, getMe, isAdmin } from "@/lib/api-server";
 import { LogoutButton } from "./logout-button";
 
 /** Ссылки только помогают найти раздел. Доступ проверяет api. */
@@ -17,16 +17,29 @@ export async function MainNav() {
               {t("myApplication")}
             </Link>
           )}
+          {canSeeAlumni(me) && (
+            <Link href="/alumni" className={link}>
+              {t("alumni")}
+            </Link>
+          )}
           {me.roles.length > 0 && (
             <Link href="/admin/applications" className={link}>
               {t("applications")}
             </Link>
           )}
-          {me.roles.some((grant) => grant.role !== "AMBASSADOR") && (
+          {isAdmin(me) && (
             <Link href="/admin/access-codes" className={link}>
               {t("codes")}
             </Link>
           )}
+          {me.roles.some((grant) => grant.role === "SUPER_ADMIN") && (
+            <Link href="/admin/roles" className={link}>
+              {t("roles")}
+            </Link>
+          )}
+          <Link href="/profile" className={link}>
+            {t("profile")}
+          </Link>
           <LogoutButton />
         </>
       ) : (

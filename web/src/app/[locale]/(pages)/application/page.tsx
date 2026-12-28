@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { PageTitle } from "@/components/page";
+import { ButtonLink, PageTitle } from "@/components/page";
 import { requireMe } from "@/lib/api-server";
 import { ResubmitForm } from "./resubmit-form";
 
@@ -32,7 +32,12 @@ export default async function ApplicationPage() {
           <p className="text-xl font-bold text-brand">{t("approved")}</p>
           <p className="mt-3 text-slate-700">{t("approvedBody")}</p>
           <p className="text-2xl font-bold">{mezunId}</p>
-          <p className="mt-3 max-w-prose text-slate-700">{t("approvedNext")}</p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <ButtonLink href="/alumni">{t("toAlumni")}</ButtonLink>
+            <ButtonLink href="/profile" plain>
+              {t("toProfile")}
+            </ButtonLink>
+          </div>
         </div>
       )}
       {status === "rejected" && (

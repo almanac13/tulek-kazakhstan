@@ -6,3 +6,9 @@ mezun:
   access-code-pepper: test-pepper-test-pepper-test-pepper
   web-base-url: http://web.test
   mail-from: no-reply@mezun.example
+  # Настоящее хранилище подключает FlowTest.
+  storage:
+    endpoint: http://localhost:1
+    bucket: mezun-test
+    access-key: test-access
+    secret-key: test-secret-key

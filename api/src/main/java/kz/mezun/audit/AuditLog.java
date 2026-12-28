@@ -14,7 +14,10 @@ public class AuditLog {
     APPLICATION_APPROVED,
     APPLICATION_REJECTED,
     ACCESS_CODE_ROTATED,
-    USER_BLOCKED
+    USER_BLOCKED,
+    ROLE_GRANTED,
+    ROLE_REVOKED,
+    NAME_CHANGED
   }
 
   private final JdbcClient db;

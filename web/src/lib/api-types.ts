@@ -4,6 +4,22 @@
  */
 
 export interface paths {
+    "/api/v1/me/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["photo"];
+        put: operations["uploadPhoto"];
+        post?: never;
+        delete: operations["removePhoto"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/application": {
         parameters: {
             query?: never;
@@ -116,6 +132,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/accept-invitation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["acceptInvitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/users/{id}/block": {
         parameters: {
             query?: never;
@@ -143,6 +175,22 @@ export interface paths {
         put?: never;
         post: operations["rotateCode"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list"];
+        put?: never;
+        post: operations["assign"];
+        delete: operations["revoke"];
         options?: never;
         head?: never;
         patch?: never;
@@ -180,6 +228,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["update"];
+        trace?: never;
+    };
+    "/api/v1/schools/{id}/alumni": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -188,6 +268,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["me"];
+        put?: never;
+        post?: never;
+        delete: operations["delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["export"];
         put?: never;
         post?: never;
         delete?: never;
@@ -204,6 +300,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["csrf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alumni/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["card"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alumni/{userId}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["photo_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -239,6 +367,22 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/role-invitations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["cancelInvitation"];
         options?: never;
         head?: never;
         patch?: never;
@@ -286,6 +430,14 @@ export interface components {
             email: string;
             password: string;
         };
+        AcceptInvitationRequest: {
+            token: string;
+            fullName: string;
+            password: string;
+            adult: boolean;
+            consent: boolean;
+            consentVersion: string;
+        };
         NewCodeRequest: {
             /** Format: int32 */
             lifetimeDays: number;
@@ -294,6 +446,19 @@ export interface components {
             code: string;
             /** Format: date-time */
             expiresAt: string;
+        };
+        AssignRoleRequest: {
+            /** Format: email */
+            email: string;
+            /** @enum {string} */
+            role: "AMBASSADOR" | "SCHOOL_ADMIN" | "SUPER_ADMIN";
+            /** Format: uuid */
+            scopeId: string;
+            /** @enum {string} */
+            locale: "ru" | "kk";
+        };
+        AssignRoleResult: {
+            invited: boolean;
         };
         DecisionRequest: {
             /** @enum {string} */
@@ -324,6 +489,58 @@ export interface components {
             city: string;
             graduationYears: number[];
         };
+        UpdateProfileRequest: {
+            fullName: string;
+            city: string | null;
+            job: string | null;
+            /** @enum {string|null} */
+            industry: "it" | "engineering" | "medicine" | "education" | "science" | "finance" | "law" | "business" | "government" | "arts" | "other" | null;
+            about: string | null;
+            skills: string[];
+            phone: string | null;
+            showPhone: boolean;
+            showEmail: boolean;
+            showCity: boolean;
+        };
+        MyProfile: {
+            fullName: string;
+            city: string | null;
+            job: string | null;
+            /** @enum {string|null} */
+            industry: "it" | "engineering" | "medicine" | "education" | "science" | "finance" | "law" | "business" | "government" | "arts" | "other" | null;
+            about: string | null;
+            skills: string[];
+            phone: string | null;
+            showPhone: boolean;
+            showEmail: boolean;
+            showCity: boolean;
+            /** Format: uuid */
+            photoId: string | null;
+        };
+        AlumnusSummary: {
+            /** Format: uuid */
+            userId: string;
+            fullName: string;
+            /** Format: int32 */
+            graduationYear: number;
+            className: string | null;
+            job: string | null;
+            /** @enum {string|null} */
+            industry: "it" | "engineering" | "medicine" | "education" | "science" | "finance" | "law" | "business" | "government" | "arts" | "other" | null;
+            skills: string[];
+            /** Format: uuid */
+            photoId: string | null;
+            city?: string;
+        };
+        PageResponseAlumnusSummary: {
+            items: components["schemas"]["AlumnusSummary"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            total: number;
+        };
         Me: {
             /** Format: uuid */
             id: string;
@@ -335,6 +552,8 @@ export interface components {
         MyMembership: {
             /** @enum {string} */
             status: "pending" | "approved" | "rejected" | "blocked";
+            /** Format: uuid */
+            schoolId: string;
             schoolName: string;
             /** Format: int32 */
             graduationYear: number;
@@ -350,6 +569,26 @@ export interface components {
             /** Format: uuid */
             scopeId: string;
         };
+        AlumnusCard: {
+            /** Format: uuid */
+            userId: string;
+            fullName: string;
+            mezunId: string;
+            schoolName: string;
+            /** Format: int32 */
+            graduationYear: number;
+            className: string | null;
+            job: string | null;
+            /** @enum {string|null} */
+            industry: "it" | "engineering" | "medicine" | "education" | "science" | "finance" | "law" | "business" | "government" | "arts" | "other" | null;
+            about: string | null;
+            skills: string[];
+            /** Format: uuid */
+            photoId: string | null;
+            city?: string;
+            phone?: string;
+            email?: string;
+        };
         ManagedSchool: {
             /** Format: uuid */
             id: string;
@@ -357,6 +596,38 @@ export interface components {
             city: string;
             /** Format: date-time */
             codeExpiresAt: string | null;
+            generations: components["schemas"]["SchoolGeneration"][];
+        };
+        SchoolGeneration: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            graduationYear: number;
+        };
+        AssignedRole: {
+            /** Format: uuid */
+            userId: string;
+            fullName: string;
+            email: string;
+            /** @enum {string} */
+            role: "AMBASSADOR" | "SCHOOL_ADMIN" | "SUPER_ADMIN";
+            /** Format: uuid */
+            scopeId: string;
+            scopeName: string;
+        };
+        PendingInvitation: {
+            /** Format: uuid */
+            id: string;
+            email: string;
+            /** @enum {string} */
+            role: "AMBASSADOR" | "SCHOOL_ADMIN" | "SUPER_ADMIN";
+            scopeName: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        RoleOverview: {
+            assignments: components["schemas"]["AssignedRole"][];
+            invitations: components["schemas"]["PendingInvitation"][];
         };
         PageResponseApplicationView: {
             items: components["schemas"]["ApplicationView"][];
@@ -367,6 +638,9 @@ export interface components {
             /** Format: int64 */
             total: number;
         };
+        DeleteAccountRequest: {
+            password: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -376,6 +650,69 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    photo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
+            };
+        };
+    };
+    uploadPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    removePhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     resubmit: {
         parameters: {
             query?: never;
@@ -526,6 +863,28 @@ export interface operations {
             };
         };
     };
+    acceptInvitation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptInvitationRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     block: {
         parameters: {
             query?: never;
@@ -569,6 +928,72 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["NewCode"];
                 };
+            };
+        };
+    };
+    list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RoleOverview"];
+                };
+            };
+        };
+    };
+    assign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignRoleRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AssignRoleResult"];
+                };
+            };
+        };
+    };
+    revoke: {
+        parameters: {
+            query: {
+                userId: string;
+                role: "AMBASSADOR" | "SCHOOL_ADMIN" | "SUPER_ADMIN";
+                scopeId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -622,6 +1047,80 @@ export interface operations {
             };
         };
     };
+    get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MyProfile"];
+                };
+            };
+        };
+    };
+    update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProfileRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MyProfile"];
+                };
+            };
+        };
+    };
+    list_1: {
+        parameters: {
+            query?: {
+                q?: string;
+                year?: number;
+                city?: string;
+                industry?: "it" | "engineering" | "medicine" | "education" | "science" | "finance" | "law" | "business" | "government" | "arts" | "other";
+                skill?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseAlumnusSummary"];
+                };
+            };
+        };
+    };
     me: {
         parameters: {
             query?: never;
@@ -642,6 +1141,50 @@ export interface operations {
             };
         };
     };
+    delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteAccountRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    export: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
     csrf: {
         parameters: {
             query?: never;
@@ -657,6 +1200,50 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    card: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AlumnusCard"];
+                };
+            };
+        };
+    };
+    photo_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
             };
         };
     };
@@ -701,6 +1288,26 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["PageResponseApplicationView"];
                 };
+            };
+        };
+    };
+    cancelInvitation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -2,6 +2,7 @@ package kz.mezun.membership;
 
 import jakarta.persistence.LockModeType;
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -13,6 +14,8 @@ import org.springframework.data.jpa.repository.Query;
 interface MembershipRepository extends JpaRepository<Membership, UUID> {
 
   Optional<Membership> findByUserId(UUID userId);
+
+  List<Membership> findByUserIdIn(Collection<UUID> userIds);
 
   Page<Membership> findByStatusAndGenerationIdIn(
       MembershipStatus status, Collection<UUID> generationIds, Pageable page);

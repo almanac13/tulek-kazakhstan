@@ -1,34 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expectNoSidewaysScroll, linkFromMail, login, web } from "./helpers";
 
-const web = "http://localhost:3100";
-const mailpit = "http://localhost:8025";
 const password = "correct-horse-1";
-
-/** Ссылка из письма. Mailpit ищет по адресу получателя. */
-async function linkFromMail(page: Page, email: string): Promise<string> {
-  let text = "";
-  await expect(async () => {
-    const search = await page.request.get(`${mailpit}/api/v1/search`, {
-      params: { query: `to:${email}` },
-    });
-    const { messages } = (await search.json()) as { messages: { ID: string }[] };
-    expect(messages).toHaveLength(1);
-    const message = await page.request.get(`${mailpit}/api/v1/message/${messages[0]?.ID}`);
-    text = ((await message.json()) as { Text: string }).Text;
-  }).toPass({ timeout: 10_000 });
-  const path = /https?:\/\/[^/\s]+(\/\S+#token=\S+)/.exec(text)?.[1];
-  if (!path) throw new Error("В письме нет ссылки");
-  return web + path;
-}
-
-async function login(page: Page, email: string, secret: string) {
-  await page.goto(`${web}/ru/login`);
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Пароль").fill(secret);
-  await page.getByRole("button", { name: "Войти" }).click();
-  await expect(page.getByRole("button", { name: "Выйти" })).toBeVisible();
-}
 
 async function register(page: Page, name: string): Promise<string> {
   const email = `e2e-${randomUUID()}@mezun.example`;
@@ -60,13 +34,6 @@ async function asAmbassador(browser: Browser, page: Page, action: (page: Page) =
   await expect(ambassador.getByRole("heading", { name: "Заявки на проверку" })).toBeVisible();
   await action(ambassador);
   await context.close();
-}
-
-async function expectNoSidewaysScroll(page: Page) {
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
-  expect(overflow).toBe(0);
 }
 
 test("от кода лицея до подтверждённого доступа", async ({ page, browser }) => {

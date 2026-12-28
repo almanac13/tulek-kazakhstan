@@ -1,13 +1,13 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { PageTitle } from "@/components/page";
-import { apiGet, requireMe } from "@/lib/api-server";
+import { apiGet, isAdmin, requireMe } from "@/lib/api-server";
 import type { components } from "@/lib/api-types";
 import { RotateCode } from "./rotate-code";
 
 export default async function AccessCodesPage() {
   const me = await requireMe();
-  if (!me.roles.some((grant) => grant.role !== "AMBASSADOR")) notFound();
+  if (!isAdmin(me)) notFound();
   const [t, format, schools] = await Promise.all([
     getTranslations("codes"),
     getFormatter(),

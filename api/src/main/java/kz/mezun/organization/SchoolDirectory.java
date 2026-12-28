@@ -34,6 +34,18 @@ public class SchoolDirectory {
     return schools.findManaged(schoolIds, organizationIds).stream().map(School::info).toList();
   }
 
+  public Optional<String> organizationName(UUID id) {
+    return db.sql("select name from organizations where id = ?")
+        .param(id)
+        .query(String.class)
+        .optional();
+  }
+
+  /** Выпуски лицеев, сначала новые. */
+  public List<GenerationInfo> generationsOf(Collection<UUID> schoolIds) {
+    return generations.findBySchools(schoolIds).stream().map(Generation::info).toList();
+  }
+
   public List<Integer> graduationYears(UUID schoolId) {
     return generations.findYears(schoolId);
   }

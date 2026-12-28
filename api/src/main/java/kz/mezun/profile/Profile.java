@@ -1,30 +1,20 @@
 package kz.mezun.profile;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import java.util.List;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 
-/** Пока только имя. Остальные поля и приватность появятся на этапе 3. */
-@Entity
-@Table(name = "profiles")
-class Profile {
-
-  @Id private UUID userId;
-  private String fullName;
-
-  protected Profile() {}
-
-  Profile(UUID userId, String fullName) {
-    this.userId = userId;
-    this.fullName = fullName;
-  }
-
-  UUID userId() {
-    return userId;
-  }
-
-  String fullName() {
-    return fullName;
-  }
-}
+/** Профиль целиком, вместе со скрытыми полями. Наружу уходит только владельцу. */
+record Profile(
+    UUID userId,
+    String fullName,
+    @Nullable String city,
+    @Nullable String job,
+    @Nullable Industry industry,
+    @Nullable String about,
+    List<String> skills,
+    @Nullable String phone,
+    boolean showPhone,
+    boolean showEmail,
+    boolean showCity,
+    @Nullable UUID photoId) {}

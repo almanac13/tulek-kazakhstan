@@ -69,6 +69,18 @@ export function Field({ label, hint, ...input }: ComponentProps<"input"> & { lab
   );
 }
 
+export function TextAreaField({ label, ...input }: ComponentProps<"textarea"> & { label: string }) {
+  const id = useId();
+  return (
+    <div>
+      <label htmlFor={id} className="font-medium">
+        {label}
+      </label>
+      <textarea id={id} rows={4} className={control} {...input} />
+    </div>
+  );
+}
+
 export function SelectField({
   label,
   children,

@@ -2,9 +2,11 @@ package kz.mezun;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 
 import jakarta.servlet.http.Cookie;
+import java.io.IOException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -20,23 +22,30 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import kz.mezun.organization.AccessCodes;
+import org.awaitility.Awaitility;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.DynamicPropertyRegistrar;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.testcontainers.containers.GenericContainer;
+import software.amazon.awssdk.services.s3.S3Client;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -211,6 +220,27 @@ abstract class FlowTest {
     return send(HttpMethod.POST, session, path, body);
   }
 
+  ResultActions patch(Cookie session, String path, Object body) throws Exception {
+    return send(HttpMethod.PATCH, session, path, body);
+  }
+
+  ResultActions delete(Cookie session, String path, Object body) throws Exception {
+    return send(HttpMethod.DELETE, session, path, body);
+  }
+
+  ResultActions uploadPhoto(Cookie session, String fileName, byte[] content) throws Exception {
+    var request = multipart(HttpMethod.PUT, "/api/v1/me/photo");
+    request.file(new MockMultipartFile("file", fileName, "image/jpeg", content)).with(csrf());
+    if (session != null) {
+      request.cookie(session);
+    }
+    return mvc.perform(request);
+  }
+
+  static byte[] photo(String name) throws IOException {
+    return new ClassPathResource("photos/" + name).getContentAsByteArray();
+  }
+
   private ResultActions send(HttpMethod method, Cookie session, String path, Object body)
       throws Exception {
     String from = address;
@@ -268,8 +298,42 @@ abstract class FlowTest {
     }
   }
 
+  long count(String sql, Object... params) {
+    return db.sql(sql).params(params).query(Long.class).single();
+  }
+
   @TestConfiguration(proxyBeanMethods = false)
   static class FlowConfiguration {
+
+    private static final String KEY = "test-access";
+    private static final String SECRET = "test-secret-key";
+
+    /** Тот же SeaweedFS, что и в infra/compose.yaml. Бакет создаёт тест. */
+    @Bean
+    GenericContainer<?> storage() {
+      return new GenericContainer<>("chrislusf/seaweedfs:4.59")
+          .withCommand("server", "-dir=/data", "-ip.bind=0.0.0.0", "-s3", "-s3.port=8333")
+          .withEnv("AWS_ACCESS_KEY_ID", KEY)
+          .withEnv("AWS_SECRET_ACCESS_KEY", SECRET)
+          .withExposedPorts(8333);
+    }
+
+    @Bean
+    DynamicPropertyRegistrar storageProperties(GenericContainer<?> storage) {
+      return registry ->
+          registry.add(
+              "mezun.storage.endpoint",
+              () -> "http://" + storage.getHost() + ":" + storage.getMappedPort(8333));
+    }
+
+    @Bean
+    ApplicationRunner bucket(S3Client s3) {
+      return args ->
+          Awaitility.await()
+              .atMost(Duration.ofSeconds(60))
+              .ignoreExceptions()
+              .until(() -> s3.createBucket(b -> b.bucket("mezun-test")) != null);
+    }
 
     @Bean
     @Primary

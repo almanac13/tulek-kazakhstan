@@ -9,6 +9,13 @@ import org.springframework.data.jpa.repository.Query;
 
 interface GenerationRepository extends JpaRepository<Generation, UUID> {
 
+  @Query(
+      """
+      select g from Generation g join fetch g.school s
+      where s.id in :schoolIds order by g.graduationYear desc
+      """)
+  List<Generation> findBySchools(Collection<UUID> schoolIds);
+
   @Query("select g from Generation g join fetch g.school where g.id in :ids")
   List<Generation> findWithSchool(Collection<UUID> ids);
 

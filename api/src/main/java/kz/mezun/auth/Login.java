@@ -32,6 +32,14 @@ class Login {
     this.unknownUserHash = passwords.encode(SecretToken.generate());
   }
 
+  /** Повторная проверка пароля перед необратимым действием. Лимит общий со входом. */
+  void confirm(UUID userId, String password, String clientAddress) {
+    String email = users.findById(userId).orElseThrow().email();
+    if (!authenticate(email, password, clientAddress).equals(userId)) {
+      throw new IllegalStateException();
+    }
+  }
+
   /** Проверяет пароль и блокировку, возвращает id пользователя. Считаются только неудачи. */
   UUID authenticate(String email, String password, String clientAddress) {
     UUID byAddress = limiter.acquire("login-address", clientAddress, FAILURES_PER_ADDRESS, WINDOW);

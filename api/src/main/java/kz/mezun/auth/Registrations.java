@@ -1,15 +1,12 @@
 package kz.mezun.auth;
 
-import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import kz.mezun.common.ApiException;
 import kz.mezun.membership.Applications;
 import kz.mezun.profile.Profiles;
-import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -41,7 +38,7 @@ class Registrations {
   private final AccountMail mail;
   private final Profiles profiles;
   private final Applications applications;
-  private final JdbcClient db;
+  private final Consents consents;
 
   Registrations(
       RegistrationRepository registrations,
@@ -50,14 +47,14 @@ class Registrations {
       AccountMail mail,
       Profiles profiles,
       Applications applications,
-      JdbcClient db) {
+      Consents consents) {
     this.registrations = registrations;
     this.users = users;
     this.passwords = passwords;
     this.mail = mail;
     this.profiles = profiles;
     this.applications = applications;
-    this.db = db;
+    this.consents = consents;
   }
 
   /** Снаружи не видно, занят ли email: ответ одинаковый, пароль хешируется в обоих случаях. */
@@ -99,19 +96,7 @@ class Registrations {
         users.saveAndFlush(
             new User(registration.email(), registration.passwordHash(), Instant.now()));
     profiles.create(user.id(), registration.fullName());
-    for (String type : List.of("personal_data", "age_18")) {
-      db.sql(
-              """
-              insert into consents (user_id, consent_type, text_version, accepted_at)
-              values (?, ?, ?, ?)
-              """)
-          .params(
-              user.id(),
-              type,
-              registration.consentVersion(),
-              Timestamp.from(registration.createdAt()))
-          .update();
-    }
+    consents.accept(user.id(), registration.consentVersion(), registration.createdAt());
     applications.submitFirst(user.id(), registration.generationId(), registration.className());
     registrations.deleteByEmail(registration.email());
   }
