@@ -1,0 +1,16 @@
+@import "tailwindcss";
+@import "@fontsource-variable/onest";
+
+@theme {
+  --font-sans: "Onest Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-brand: #08728a;
+  --color-danger: #d3292b;
+  --color-sun: #ffc93c;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-brand);
+    outline-offset: 3px;
+  }
+}

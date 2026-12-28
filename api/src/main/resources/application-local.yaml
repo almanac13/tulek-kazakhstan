@@ -1,0 +1,18 @@
+spring:
+  config:
+    # Запуск из api/ или из корня репозитория.
+    import:
+      - optional:file:../.env[.properties]
+      - optional:file:./.env[.properties]
+  flyway:
+    # db/local содержит вымышленные данные и подключается только здесь.
+    locations: classpath:db/migration,classpath:db/local
+
+server:
+  address: 127.0.0.1
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
