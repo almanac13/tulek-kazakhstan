@@ -71,6 +71,19 @@ class MembershipAdminController {
     blocking.block(id);
   }
 
+  @PostMapping("/users/{id}/unblock")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  void unblock(@PathVariable UUID id) {
+    blocking.unblock(id);
+  }
+
+  @GetMapping("/blocked-users")
+  PageResponse<UserBlocking.BlockedUser> blocked(
+      @RequestParam(defaultValue = "0") @Min(0) @Max(10_000) int page,
+      @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
+    return blocking.list(page, size);
+  }
+
   @GetMapping("/schools")
   List<ManagedSchools.ManagedSchool> schools() {
     return schools.list();

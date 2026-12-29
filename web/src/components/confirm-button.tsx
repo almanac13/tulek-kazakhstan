@@ -13,12 +13,15 @@ export function ConfirmButton({
   subject,
   path,
   method = "DELETE",
+  next,
 }: {
   label: string;
   confirmLabel: string;
   subject: string;
   path: string;
   method?: "DELETE" | "POST";
+  /** Куда перейти, если после действия этой страницы больше нет. */
+  next?: string;
 }) {
   const t = useTranslations("common");
   const router = useRouter();
@@ -38,6 +41,7 @@ export function ConfirmButton({
               run(async () => {
                 await send(method, path);
                 setConfirming(false);
+                if (next) router.push(next);
                 router.refresh();
               })
             }

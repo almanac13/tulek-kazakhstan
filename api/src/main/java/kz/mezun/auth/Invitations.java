@@ -4,7 +4,9 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import kz.mezun.audit.AuditLog;
 import kz.mezun.common.ApiException;
+import kz.mezun.common.CurrentUser;
 import kz.mezun.membership.Role;
 import kz.mezun.membership.RoleGrant;
 import kz.mezun.membership.Roles;
@@ -39,6 +41,7 @@ class Invitations {
   private final Profiles profiles;
   private final Consents consents;
   private final Roles roles;
+  private final AuditLog audit;
 
   Invitations(
       JdbcClient db,
@@ -47,7 +50,8 @@ class Invitations {
       PasswordEncoder passwords,
       Profiles profiles,
       Consents consents,
-      Roles roles) {
+      Roles roles,
+      AuditLog audit) {
     this.db = db;
     this.mail = mail;
     this.users = users;
@@ -55,6 +59,7 @@ class Invitations {
     this.profiles = profiles;
     this.consents = consents;
     this.roles = roles;
+    this.audit = audit;
   }
 
   /**
@@ -63,24 +68,28 @@ class Invitations {
   @Transactional
   void invite(String email, RoleGrant grant, @Nullable UUID invitedBy, MailLocale locale) {
     String token = SecretToken.generate();
-    db.sql(
-            """
-            insert into role_invitations
-                (email, role, scope_type, scope_id, invited_by, token_hash, expires_at)
-            values (:email, :role, :scopeType, :scope, cast(:invitedBy as uuid), :token,
-                now() + make_interval(secs => :lifetime))
-            on conflict (lower(email), role, scope_id) do update
-            set invited_by = excluded.invited_by, token_hash = excluded.token_hash,
-                expires_at = excluded.expires_at
-            """)
-        .param("email", email)
-        .param("role", grant.role().name())
-        .param("scopeType", grant.scopeType().name())
-        .param("scope", grant.scopeId())
-        .param("invitedBy", invitedBy)
-        .param("token", SecretToken.hash(token))
-        .param("lifetime", LINK_LIFETIME.toSeconds())
-        .update();
+    UUID id =
+        db.sql(
+                """
+                insert into role_invitations
+                    (email, role, scope_type, scope_id, invited_by, token_hash, expires_at)
+                values (:email, :role, :scopeType, :scope, cast(:invitedBy as uuid), :token,
+                    now() + make_interval(secs => :lifetime))
+                on conflict (lower(email), role, scope_id) do update
+                set invited_by = excluded.invited_by, token_hash = excluded.token_hash,
+                    expires_at = excluded.expires_at
+                returning id
+                """)
+            .param("email", email)
+            .param("role", grant.role().name())
+            .param("scopeType", grant.scopeType().name())
+            .param("scope", grant.scopeId())
+            .param("invitedBy", invitedBy)
+            .param("token", SecretToken.hash(token))
+            .param("lifetime", LINK_LIFETIME.toSeconds())
+            .query(UUID.class)
+            .single();
+    record(AuditLog.Action.INVITATION_SENT, invitedBy, id, grant);
     mail.invitation(email, locale, token);
   }
 
@@ -90,11 +99,19 @@ class Invitations {
 
   @Transactional
   void cancel(UUID id) {
-    select("id = ?", id).stream()
-        .filter(invitation -> roles.isManaged(invitation.grant()))
-        .findFirst()
-        .orElseThrow(ApiException::notFound);
+    Invitation cancelled =
+        select("id = ?", id).stream()
+            .filter(invitation -> roles.isManaged(invitation.grant()))
+            .findFirst()
+            .orElseThrow(ApiException::notFound);
     db.sql("delete from role_invitations where id = ?").param(id).update();
+    record(AuditLog.Action.INVITATION_CANCELLED, CurrentUser.id(), id, cancelled.grant());
+  }
+
+  private void record(
+      AuditLog.Action action, @Nullable UUID actor, UUID invitation, RoleGrant grant) {
+    audit.record(
+        actor, action, "invitation", invitation, grant.scopeType().name(), grant.scopeId());
   }
 
   /** Создаёт аккаунт с ролью, без членства и без заявки. */

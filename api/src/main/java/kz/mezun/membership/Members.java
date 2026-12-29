@@ -1,8 +1,11 @@
 package kz.mezun.membership;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import kz.mezun.common.ApiException;
 import kz.mezun.organization.SchoolDirectory;
 import kz.mezun.organization.SchoolInfo;
@@ -68,6 +71,12 @@ public class Members {
         .filter(membership -> membership.status() == MembershipStatus.approved)
         .filter(membership -> viewer.canViewAlumni(membership.generation().school()))
         .orElseThrow(ApiException::notFound);
+  }
+
+  /** Чьи это членства. */
+  public Map<UUID, UUID> usersOf(Collection<UUID> membershipIds) {
+    return memberships.findAllById(membershipIds).stream()
+        .collect(Collectors.toMap(Membership::id, Membership::userId));
   }
 
   public List<MembershipInfo> of(List<UUID> userIds) {

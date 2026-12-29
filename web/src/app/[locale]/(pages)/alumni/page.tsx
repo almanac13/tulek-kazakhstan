@@ -4,21 +4,12 @@ import { PageTitle, TextLink } from "@/components/page";
 import { PAGE_SIZE, Pager, pageNumber } from "@/components/pager";
 import { Photo, photoUrl } from "@/components/photo";
 import { Link } from "@/i18n/navigation";
-import { apiGet, canSeeAlumni, isAdmin, requireMe, type Me } from "@/lib/api-server";
+import { apiGet, canSeeAlumni, requireMe } from "@/lib/api-server";
 import type { components } from "@/lib/api-types";
 import { INDUSTRIES } from "@/lib/industries";
+import { visibleSchools } from "@/lib/schools";
 
 type Schemas = components["schemas"];
-type School = { id: string; name: string };
-
-async function visibleSchools(me: Me): Promise<School[]> {
-  const own = me.memberships
-    .filter((membership) => membership.status === "approved")
-    .map((membership) => ({ id: membership.schoolId, name: membership.schoolName }));
-  const managed = isAdmin(me) ? await apiGet<Schemas["ManagedSchool"][]>("/admin/schools") : [];
-  return [...own, ...managed.filter((school) => own.every((other) => other.id !== school.id))];
-}
-
 export default async function AlumniPage({
   searchParams,
 }: {

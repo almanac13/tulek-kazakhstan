@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import kz.mezun.audit.AuditLog;
 import kz.mezun.common.ApiException;
 import kz.mezun.common.CurrentUser;
 import kz.mezun.membership.AccessService;
@@ -23,11 +24,13 @@ class Events {
   private final EventStore store;
   private final Scopes scopes;
   private final AccessService access;
+  private final AuditLog audit;
 
-  Events(EventStore store, Scopes scopes, AccessService access) {
+  Events(EventStore store, Scopes scopes, AccessService access, AuditLog audit) {
     this.store = store;
     this.scopes = scopes;
     this.access = access;
+    this.audit = audit;
   }
 
   Event visible(UUID id) {
@@ -71,13 +74,9 @@ class Events {
 
   @Transactional
   Event create(UUID scopeId, EventStore.Details details) {
-    Scopes.Scope scope =
-        managed().stream()
-            .filter(s -> s.id().equals(scopeId))
-            .findFirst()
-            .orElseThrow(ApiException::notFound);
+    Scopes.Scope scope = Scopes.pick(managed(), scopeId);
     requireFuture(details);
-    return managed(store.create(scope, CurrentUser.id(), details));
+    return recorded(AuditLog.Action.EVENT_CREATED, store.create(scope, CurrentUser.id(), details));
   }
 
   @Transactional
@@ -90,7 +89,7 @@ class Events {
       throw ApiException.conflict("capacity_below_going");
     }
     store.update(id, details);
-    return managed(id);
+    return recorded(AuditLog.Action.EVENT_UPDATED, id);
   }
 
   @Transactional
@@ -98,7 +97,13 @@ class Events {
     store.lock(id);
     requireOpen(managed(id));
     store.cancel(id);
-    return managed(id);
+    return recorded(AuditLog.Action.EVENT_CANCELLED, id);
+  }
+
+  private Event recorded(AuditLog.Action action, UUID id) {
+    Event event = managed(id);
+    audit.record(CurrentUser.id(), action, "event", id, event.scopeType().name(), event.scopeId());
+    return event;
   }
 
   static Instant instant(LocalDateTime local) {

@@ -10,6 +10,7 @@ import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import kz.mezun.audit.AuditLog;
 import kz.mezun.common.ApiException;
 import kz.mezun.common.CurrentUser;
 import kz.mezun.common.PageResponse;
@@ -53,10 +54,12 @@ class NewsAdminController {
 
   private final NewsStore store;
   private final Scopes scopes;
+  private final AuditLog audit;
 
-  NewsAdminController(NewsStore store, Scopes scopes) {
+  NewsAdminController(NewsStore store, Scopes scopes, AuditLog audit) {
     this.store = store;
     this.scopes = scopes;
+    this.audit = audit;
   }
 
   @GetMapping
@@ -79,15 +82,11 @@ class NewsAdminController {
   @PostMapping
   @Transactional
   ManagedNews create(@Valid @RequestBody CreateNewsRequest body) {
-    Scopes.Scope scope =
-        managed().stream()
-            .filter(s -> s.id().equals(body.scopeId()))
-            .findFirst()
-            .orElseThrow(ApiException::notFound);
+    Scopes.Scope scope = Scopes.pick(scopes.administered(), body.scopeId());
     UUID id =
         store.create(
             scope, CurrentUser.id(), body.title().strip(), body.body().strip(), body.published());
-    return view(find(id));
+    return recorded(AuditLog.Action.NEWS_CREATED, find(id));
   }
 
   @PatchMapping("/{id}")
@@ -95,7 +94,7 @@ class NewsAdminController {
   ManagedNews update(@PathVariable UUID id, @Valid @RequestBody UpdateNewsRequest body) {
     find(id);
     store.update(id, body.title().strip(), body.body().strip(), body.published());
-    return view(find(id));
+    return recorded(AuditLog.Action.NEWS_UPDATED, find(id));
   }
 
   private News find(UUID id) {
@@ -103,17 +102,12 @@ class NewsAdminController {
   }
 
   private List<UUID> managedIds() {
-    return managed().stream().map(Scopes.Scope::id).toList();
+    return Scopes.ids(scopes.administered());
   }
 
-  /** У выпуска новостей нет, поэтому AMBASSADOR их не пишет. */
-  private List<Scopes.Scope> managed() {
-    List<Scopes.Scope> managed =
-        scopes.managed().stream().filter(s -> s.type() != ScopeType.generation).toList();
-    if (managed.isEmpty()) {
-      throw ApiException.forbidden("not_admin");
-    }
-    return managed;
+  private ManagedNews recorded(AuditLog.Action action, News n) {
+    audit.record(CurrentUser.id(), action, "news", n.id(), n.scopeType().name(), n.scopeId());
+    return view(n);
   }
 
   private ManagedNews view(News n) {

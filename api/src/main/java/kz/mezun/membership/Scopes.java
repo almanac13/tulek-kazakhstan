@@ -68,6 +68,30 @@ public class Scopes {
     return result;
   }
 
+  /**
+   * Лицеи и организации, которыми управляет SCHOOL_ADMIN или SUPER_ADMIN. У AMBASSADOR таких нет:
+   * новости, фонд и модерация ему закрыты.
+   */
+  public List<Scope> administered() {
+    List<Scope> result = managed().stream().filter(s -> s.type() != ScopeType.generation).toList();
+    if (result.isEmpty()) {
+      throw ApiException.forbidden("not_admin");
+    }
+    return result;
+  }
+
+  public static List<UUID> ids(List<Scope> scopes) {
+    return scopes.stream().map(Scope::id).toList();
+  }
+
+  /** Область из списка. Чужая для просящего не существует. */
+  public static Scope pick(List<Scope> scopes, UUID id) {
+    return scopes.stream()
+        .filter(scope -> scope.id().equals(id))
+        .findFirst()
+        .orElseThrow(ApiException::notFound);
+  }
+
   public String name(ScopeType type, UUID id) {
     return switch (type) {
       case organization -> directory.organizationName(id).orElse("");

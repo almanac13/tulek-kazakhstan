@@ -31,6 +31,14 @@ export function isAdmin(me: Me): boolean {
   return me.roles.some((grant) => grant.role !== "AMBASSADOR");
 }
 
+export function isSuperAdmin(me: Me): boolean {
+  return me.roles.some((grant) => grant.role === "SUPER_ADMIN");
+}
+
+export function canSeeFund(me: Me): boolean {
+  return me.roles.length > 0 || isApproved(me);
+}
+
 export function canSeeAlumni(me: Me): boolean {
   return isAdmin(me) || isApproved(me);
 }

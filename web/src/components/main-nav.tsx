@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { canRead, canSeeAlumni, getMe, isAdmin } from "@/lib/api-server";
+import { canRead, canSeeAlumni, canSeeFund, getMe, isAdmin, isSuperAdmin } from "@/lib/api-server";
 import { LogoutButton } from "./logout-button";
 
 /** Ссылки только помогают найти раздел. Доступ проверяет api. */
@@ -26,6 +26,8 @@ export async function MainNav() {
         {canRead(me) && link("/news", t("news"))}
         {canRead(me) && link("/events", t("events"))}
         {canSeeAlumni(me) && link("/alumni", t("alumni"))}
+        {canSeeAlumni(me) && link("/achievements", t("achievements"))}
+        {canSeeFund(me) && link("/fund", t("fund"))}
         {me.memberships.length > 0 && link("/application", t("myApplication"))}
         {link("/profile", t("profile"))}
         <LogoutButton />
@@ -35,8 +37,12 @@ export async function MainNav() {
           {link("/admin/applications", t("applications"))}
           {isAdmin(me) && link("/admin/news", t("manageNews"))}
           {link("/admin/events", t("manageEvents"))}
+          {isAdmin(me) && link("/admin/fund", t("manageFund"))}
+          {isAdmin(me) && link("/admin/reports", t("reports"))}
+          {isAdmin(me) && link("/admin/blocked", t("blocked"))}
           {isAdmin(me) && link("/admin/access-codes", t("codes"))}
-          {me.roles.some((grant) => grant.role === "SUPER_ADMIN") && link("/admin/roles", t("roles"))}
+          {isSuperAdmin(me) && link("/admin/roles", t("roles"))}
+          {isSuperAdmin(me) && link("/admin/journal", t("journal"))}
         </nav>
       )}
     </div>

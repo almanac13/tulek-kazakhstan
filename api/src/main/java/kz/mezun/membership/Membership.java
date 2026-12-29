@@ -67,6 +67,15 @@ class Membership {
     this.status = MembershipStatus.blocked;
   }
 
+  /** Возвращает состояние до блокировки: оно видно по остальным полям. */
+  void unblock() {
+    if (mezunId != null) {
+      status = MembershipStatus.approved;
+    } else {
+      status = rejectionReason != null ? MembershipStatus.rejected : MembershipStatus.pending;
+    }
+  }
+
   private void reviewed(UUID reviewer) {
     this.reviewedBy = reviewer;
     this.reviewedAt = Instant.now();

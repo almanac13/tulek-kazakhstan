@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import jakarta.servlet.http.Cookie;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -47,6 +48,16 @@ class AccountDataTest extends FlowTest {
     var laptop = login(user);
     uploadPhoto(phone, "me.jpg", photo("phone.jpg"));
     post(null, "/auth/password/forgot", Map.of("email", user.email(), "locale", "ru"));
+    db.sql(
+            """
+            insert into achievements (organization_id, user_id, category, year, title)
+            values (?, ?, 'sport', 2024, 'Кубок')
+            """)
+        .params(school.organizationId(), user.id())
+        .update();
+    var reported = member(school.gen2024(), "approved");
+    report(phone, reported);
+    report(login(reported), user);
     // Решение, которое принял этот человек, остаётся у другого.
     var other = member(school.gen2024(), "pending");
     post(
@@ -105,6 +116,14 @@ class AccountDataTest extends FlowTest {
                 () -> delete(first, "/me", CONFIRM).andReturn().getResponse().getStatus(),
                 () -> delete(second, "/me", CONFIRM).andReturn().getResponse().getStatus()));
     assertThat(statuses).containsExactlyInAnyOrder(204, 409);
+  }
+
+  private void report(Cookie session, TestUser target) throws Exception {
+    post(
+            session,
+            "/reports",
+            Map.of("targetType", "user", "targetId", target.id(), "reason", "spam"))
+        .andExpect(status().isNoContent());
   }
 
   private void consent(TestUser user) {
