@@ -25,6 +25,13 @@ export default async function ApplicationPage() {
         <div className="border-l-4 border-sun pl-4">
           <p className="text-xl font-bold">{t("pending")}</p>
           <p className="mt-1 max-w-prose text-slate-700">{t("pendingBody")}</p>
+          <p className="mt-3 max-w-prose text-slate-700">{t("pendingNext")}</p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <ButtonLink href="/news">{t("toNews")}</ButtonLink>
+            <ButtonLink href="/events" plain>
+              {t("toEvents")}
+            </ButtonLink>
+          </div>
         </div>
       )}
       {status === "approved" && (

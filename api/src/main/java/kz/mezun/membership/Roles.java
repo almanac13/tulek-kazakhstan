@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.UUID;
 import kz.mezun.audit.AuditLog;
 import kz.mezun.common.ApiException;
-import kz.mezun.organization.SchoolDirectory;
 import org.jspecify.annotations.Nullable;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -19,19 +18,19 @@ public class Roles {
   public record Assignment(UUID userId, RoleGrant grant, String scopeName) {}
 
   private final AccessService access;
-  private final SchoolDirectory directory;
+  private final Scopes scopes;
   private final JdbcClient db;
   private final AuditLog audit;
   private final ApplicationEventPublisher events;
 
   Roles(
       AccessService access,
-      SchoolDirectory directory,
+      Scopes scopes,
       JdbcClient db,
       AuditLog audit,
       ApplicationEventPublisher events) {
     this.access = access;
-    this.directory = directory;
+    this.scopes = scopes;
     this.db = db;
     this.audit = audit;
     this.events = events;
@@ -80,15 +79,7 @@ public class Roles {
   }
 
   public String scopeName(RoleGrant grant) {
-    return switch (grant.scopeType()) {
-      case organization -> directory.organizationName(grant.scopeId()).orElse("");
-      case school -> directory.school(grant.scopeId()).map(s -> s.name()).orElse("");
-      case generation ->
-          directory
-              .generation(grant.scopeId())
-              .map(g -> g.school().name() + ", " + g.graduationYear())
-              .orElse("");
-    };
+    return scopes.name(grant.scopeType(), grant.scopeId());
   }
 
   @Transactional

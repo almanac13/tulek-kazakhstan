@@ -105,10 +105,10 @@ export function ProfileForm({ profile, email }: { profile: Schemas["MyProfile"];
       <FormError code={error} />
       <div className="flex flex-wrap items-center gap-4">
         <Button type="submit" pending={pending}>
-          {t("profile.save")}
+          {t("common.save")}
         </Button>
         <p role="status" className="font-medium text-brand">
-          {saved && t("profile.saved")}
+          {saved && t("common.saved")}
         </p>
       </div>
     </form>

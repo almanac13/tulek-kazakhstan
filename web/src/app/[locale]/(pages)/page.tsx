@@ -1,15 +1,13 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { ButtonLink, PageTitle } from "@/components/page";
 import { redirect } from "@/i18n/navigation";
-import { getMe } from "@/lib/api-server";
+import { getMe, isApproved } from "@/lib/api-server";
 
 export default async function HomePage() {
   const me = await getMe();
   if (me) {
-    redirect({
-      href: me.roles.length > 0 ? "/admin/applications" : "/application",
-      locale: await getLocale(),
-    });
+    const start = isApproved(me) ? "/news" : "/application";
+    redirect({ href: me.roles.length > 0 ? "/admin/applications" : start, locale: await getLocale() });
   }
   const t = await getTranslations("home");
   return (

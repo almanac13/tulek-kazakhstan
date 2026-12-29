@@ -5,11 +5,12 @@ import { PageTitle, TextLink } from "@/components/page";
 import { Photo, photoUrl } from "@/components/photo";
 import { apiGet, requireMe } from "@/lib/api-server";
 import type { components } from "@/lib/api-types";
+import { isUuid } from "@/lib/uuid";
 
 export default async function AlumnusPage({ params }: { params: Promise<{ userId: string }> }) {
   await requireMe();
   const { userId } = await params;
-  if (!/^[0-9a-f-]{36}$/i.test(userId)) notFound();
+  if (!isUuid(userId)) notFound();
   const [t, person] = await Promise.all([
     getTranslations(),
     apiGet<components["schemas"]["AlumnusCard"]>(`/alumni/${userId}`),

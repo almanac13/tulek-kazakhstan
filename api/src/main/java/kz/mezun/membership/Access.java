@@ -50,6 +50,10 @@ public final class Access {
     return roles;
   }
 
+  public boolean isApproved() {
+    return hasStatus(membership, MembershipStatus.approved);
+  }
+
   /** Может разбирать заявки хотя бы одного выпуска. */
   public boolean isReviewer() {
     return !roles.isEmpty();

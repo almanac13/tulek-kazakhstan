@@ -32,7 +32,16 @@ export function isAdmin(me: Me): boolean {
 }
 
 export function canSeeAlumni(me: Me): boolean {
-  return isAdmin(me) || me.memberships.some((membership) => membership.status === "approved");
+  return isAdmin(me) || isApproved(me);
+}
+
+/** Новости и ивенты открыты и до подтверждения заявки, но не после отказа. */
+export function canRead(me: Me): boolean {
+  return me.roles.length > 0 || me.memberships.some(({ status }) => status === "approved" || status === "pending");
+}
+
+export function isApproved(me: Me): boolean {
+  return me.memberships.some((membership) => membership.status === "approved");
 }
 
 /** Гостя отправляет на страницу входа. */

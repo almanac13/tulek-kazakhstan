@@ -7,6 +7,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import kz.mezun.common.IdList;
 import org.jspecify.annotations.Nullable;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -95,7 +96,7 @@ class ProfileStore {
 
   private JdbcClient.StatementSpec bind(String sql, Collection<UUID> userIds, Filter filter) {
     return db.sql(sql)
-        .param("users", String.join(",", userIds.stream().map(UUID::toString).toList()))
+        .param("users", IdList.of(userIds))
         .param("query", filter.query())
         .param("city", filter.city())
         .param("industry", filter.industry() == null ? null : filter.industry().name())

@@ -20,6 +20,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/events/{id}/rsvp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["rsvp"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/application": {
         parameters: {
             query?: never;
@@ -196,6 +212,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/news": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_1"];
+        put?: never;
+        post: operations["create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/memberships/{id}/decision": {
         parameters: {
             query?: never;
@@ -206,6 +238,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["decide"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_2"];
+        put?: never;
+        post: operations["create_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/events/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancel"];
         delete?: never;
         options?: never;
         head?: never;
@@ -244,6 +308,38 @@ export interface paths {
         patch: operations["update"];
         trace?: never;
     };
+    "/api/v1/admin/news/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["update_1"];
+        trace?: never;
+    };
+    "/api/v1/admin/events/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["update_2"];
+        trace?: never;
+    };
     "/api/v1/schools/{id}/alumni": {
         parameters: {
             query?: never;
@@ -251,7 +347,39 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_1"];
+        get: operations["list_3"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/news": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_4"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/news/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_3"];
         put?: never;
         post?: never;
         delete?: never;
@@ -284,6 +412,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_5"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_4"];
         put?: never;
         post?: never;
         delete?: never;
@@ -332,6 +492,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["photo_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/scopes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_6"];
         put?: never;
         post?: never;
         delete?: never;
@@ -392,6 +568,28 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        RsvpRequest: {
+            going: boolean;
+        };
+        EventView: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            scopeType: "generation" | "school" | "organization";
+            scopeName: string;
+            title: string;
+            description: string;
+            /** Format: date-time */
+            startsAt: string;
+            place: string;
+            /** Format: int32 */
+            capacity: number | null;
+            /** Format: int32 */
+            goingCount: number;
+            going: boolean;
+            started: boolean;
+            cancelled: boolean;
+        };
         ResubmitRequest: {
             code: string;
             /** Format: int32 */
@@ -460,6 +658,26 @@ export interface components {
         AssignRoleResult: {
             invited: boolean;
         };
+        CreateNewsRequest: {
+            /** Format: uuid */
+            scopeId: string;
+            title: string;
+            body: string;
+            published: boolean;
+        };
+        ManagedNews: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            scopeType: "generation" | "school" | "organization";
+            scopeName: string;
+            title: string;
+            body: string;
+            /** @enum {string} */
+            status: "draft" | "published";
+            /** Format: date-time */
+            publishedAt: string | null;
+        };
         DecisionRequest: {
             /** @enum {string} */
             decision: "approve" | "reject";
@@ -480,6 +698,37 @@ export interface components {
             mezunId: string | null;
             /** Format: date-time */
             submittedAt: string;
+        };
+        CreateEventRequest: {
+            /** Format: uuid */
+            scopeId: string;
+            title: string;
+            description: string;
+            /** Format: date-time */
+            startsAtLocal: string;
+            place: string;
+            /** Format: int32 */
+            capacity: number | null;
+        };
+        ManagedEvent: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            scopeType: "generation" | "school" | "organization";
+            scopeName: string;
+            title: string;
+            description: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            startsAtLocal: string;
+            place: string;
+            /** Format: int32 */
+            capacity: number | null;
+            /** Format: int32 */
+            goingCount: number;
+            started: boolean;
+            cancelled: boolean;
         };
         VerifyCodeRequest: {
             code: string;
@@ -517,6 +766,20 @@ export interface components {
             /** Format: uuid */
             photoId: string | null;
         };
+        UpdateNewsRequest: {
+            title: string;
+            body: string;
+            published: boolean;
+        };
+        UpdateEventRequest: {
+            title: string;
+            description: string;
+            /** Format: date-time */
+            startsAtLocal: string;
+            place: string;
+            /** Format: int32 */
+            capacity: number | null;
+        };
         AlumnusSummary: {
             /** Format: uuid */
             userId: string;
@@ -540,6 +803,37 @@ export interface components {
             size: number;
             /** Format: int64 */
             total: number;
+        };
+        NewsSummary: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            scopeType: "generation" | "school" | "organization";
+            scopeName: string;
+            title: string;
+            excerpt: string;
+            /** Format: date-time */
+            publishedAt: string;
+        };
+        PageResponseNewsSummary: {
+            items: components["schemas"]["NewsSummary"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            total: number;
+        };
+        NewsArticle: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            scopeType: "generation" | "school" | "organization";
+            scopeName: string;
+            title: string;
+            body: string;
+            /** Format: date-time */
+            publishedAt: string;
         };
         Me: {
             /** Format: uuid */
@@ -569,6 +863,15 @@ export interface components {
             /** Format: uuid */
             scopeId: string;
         };
+        PageResponseEventView: {
+            items: components["schemas"]["EventView"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            total: number;
+        };
         AlumnusCard: {
             /** Format: uuid */
             userId: string;
@@ -588,6 +891,13 @@ export interface components {
             city?: string;
             phone?: string;
             email?: string;
+        };
+        ManagedScope: {
+            /** @enum {string} */
+            type: "generation" | "school" | "organization";
+            /** Format: uuid */
+            id: string;
+            name: string;
         };
         ManagedSchool: {
             /** Format: uuid */
@@ -629,8 +939,26 @@ export interface components {
             assignments: components["schemas"]["AssignedRole"][];
             invitations: components["schemas"]["PendingInvitation"][];
         };
+        PageResponseManagedNews: {
+            items: components["schemas"]["ManagedNews"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            total: number;
+        };
         PageResponseApplicationView: {
             items: components["schemas"]["ApplicationView"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            total: number;
+        };
+        PageResponseManagedEvent: {
+            items: components["schemas"]["ManagedEvent"][];
             /** Format: int32 */
             page: number;
             /** Format: int32 */
@@ -710,6 +1038,32 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    rsvp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RsvpRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EventView"];
+                };
             };
         };
     };
@@ -997,6 +1351,53 @@ export interface operations {
             };
         };
     };
+    list_1: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseManagedNews"];
+                };
+            };
+        };
+    };
+    create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateNewsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ManagedNews"];
+                };
+            };
+        };
+    };
     decide: {
         parameters: {
             query?: never;
@@ -1019,6 +1420,76 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApplicationView"];
+                };
+            };
+        };
+    };
+    list_2: {
+        parameters: {
+            query?: {
+                period?: "upcoming" | "past";
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseManagedEvent"];
+                };
+            };
+        };
+    };
+    create_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateEventRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ManagedEvent"];
+                };
+            };
+        };
+    };
+    cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ManagedEvent"];
                 };
             };
         };
@@ -1091,7 +1562,103 @@ export interface operations {
             };
         };
     };
-    list_1: {
+    get_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ManagedNews"];
+                };
+            };
+        };
+    };
+    update_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateNewsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ManagedNews"];
+                };
+            };
+        };
+    };
+    get_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ManagedEvent"];
+                };
+            };
+        };
+    };
+    update_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateEventRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ManagedEvent"];
+                };
+            };
+        };
+    };
+    list_3: {
         parameters: {
             query?: {
                 q?: string;
@@ -1117,6 +1684,51 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PageResponseAlumnusSummary"];
+                };
+            };
+        };
+    };
+    list_4: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseNewsSummary"];
+                };
+            };
+        };
+    };
+    get_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["NewsArticle"];
                 };
             };
         };
@@ -1185,6 +1797,54 @@ export interface operations {
             };
         };
     };
+    list_5: {
+        parameters: {
+            query?: {
+                scope?: "generation" | "school" | "organization";
+                period?: "upcoming" | "past";
+                mine?: boolean;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseEventView"];
+                };
+            };
+        };
+    };
+    get_4: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EventView"];
+                };
+            };
+        };
+    };
     csrf: {
         parameters: {
             query?: never;
@@ -1243,6 +1903,26 @@ export interface operations {
                 };
                 content: {
                     "image/jpeg": string;
+                };
+            };
+        };
+    };
+    list_6: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ManagedScope"][];
                 };
             };
         };

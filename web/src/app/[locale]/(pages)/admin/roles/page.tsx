@@ -1,10 +1,10 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { ConfirmButton } from "@/components/confirm-button";
 import { PageTitle } from "@/components/page";
 import { apiGet, requireMe } from "@/lib/api-server";
 import type { components } from "@/lib/api-types";
 import { AssignRole } from "./assign-role";
-import { ConfirmButton } from "./confirm-button";
 
 type Schemas = components["schemas"];
 

@@ -224,6 +224,10 @@ abstract class FlowTest {
     return send(HttpMethod.PATCH, session, path, body);
   }
 
+  ResultActions put(Cookie session, String path, Object body) throws Exception {
+    return send(HttpMethod.PUT, session, path, body);
+  }
+
   ResultActions delete(Cookie session, String path, Object body) throws Exception {
     return send(HttpMethod.DELETE, session, path, body);
   }

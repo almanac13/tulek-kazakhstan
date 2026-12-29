@@ -2,21 +2,23 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { Button, FormError, useSubmit } from "@/components/form";
+import { Button, FormError, useSubmit } from "./form";
 import { useRouter } from "@/i18n/navigation";
 import { send } from "@/lib/api-client";
 
-/** Удаление со вторым нажатием для подтверждения. */
+/** Необратимое действие со вторым нажатием для подтверждения. */
 export function ConfirmButton({
   label,
   confirmLabel,
   subject,
   path,
+  method = "DELETE",
 }: {
   label: string;
   confirmLabel: string;
   subject: string;
   path: string;
+  method?: "DELETE" | "POST";
 }) {
   const t = useTranslations("common");
   const router = useRouter();
@@ -34,7 +36,8 @@ export function ConfirmButton({
             pending={pending}
             onClick={() =>
               run(async () => {
-                await send("DELETE", path);
+                await send(method, path);
+                setConfirming(false);
                 router.refresh();
               })
             }
