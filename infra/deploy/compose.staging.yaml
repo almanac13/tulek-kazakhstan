@@ -1,0 +1,26 @@
+# Добавляется к compose.yaml на staging: письма остаются в Mailpit, люди вымышленные.
+services:
+  api:
+    environment:
+      MAIL_HOST: mailpit
+      MAIL_PORT: 1025
+      MAIL_FROM: no-reply@mezun.example
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH: "false"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_REQUIRED: "false"
+      # Те же вымышленные лицеи и люди, что и локально. Их пароль есть в README, поэтому staging
+      # закрыт ещё и паролем Caddy.
+      SPRING_FLYWAY_LOCATIONS: classpath:db/migration,classpath:db/local
+    depends_on:
+      mailpit: { condition: service_healthy }
+
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    restart: unless-stopped
+    # Только с самого сервера: ssh -L 8025:127.0.0.1:8025 сервер
+    ports: ["127.0.0.1:8025:8025"]
+    networks: [edge]
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10

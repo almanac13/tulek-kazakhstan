@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { connection } from "next/server";
+import { PageTitle } from "@/components/page";
 import { RefreshButton } from "@/components/refresh-button";
 import { fetchApiStatus } from "@/lib/api-status";
 
@@ -10,7 +11,7 @@ export default async function StatusPage() {
 
   return (
     <>
-      <h1 className="text-3xl font-bold">{t("heading")}</h1>
+      <PageTitle>{t("heading")}</PageTitle>
       <p className="mt-3 text-slate-700">{t("intro")}</p>
       <div role="status" className="mt-8 border-l-4 border-brand pl-4 data-[up=false]:border-danger" data-up={up}>
         <p className="text-slate-700">{t("api")}</p>

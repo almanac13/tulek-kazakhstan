@@ -1,12 +1,13 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { PageTitle } from "@/components/page";
 
 export default function ErrorPage({ reset }: { error: Error; reset: () => void }) {
   const t = useTranslations("error");
   return (
     <div role="alert">
-      <h1 className="text-3xl font-bold">{t("heading")}</h1>
+      <PageTitle>{t("heading")}</PageTitle>
       <p className="mt-3 text-slate-700">{t("body")}</p>
       <button
         type="button"

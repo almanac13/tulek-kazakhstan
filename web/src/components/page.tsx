@@ -1,8 +1,16 @@
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 
-export function PageTitle({ children }: { children: ReactNode }) {
-  return <h1 className="text-3xl font-bold text-balance">{children}</h1>;
+/** Заголовок страницы и вкладки. React сам переносит title в head. */
+export function PageTitle({ children }: { children: string }) {
+  const t = useTranslations("meta");
+  return (
+    <>
+      <title>{`${children} · ${t("title")}`}</title>
+      <h1 className="text-3xl font-bold text-balance">{children}</h1>
+    </>
+  );
 }
 
 /** Итог действия вместо формы. */

@@ -1,5 +1,6 @@
 package kz.mezun.common;
 
+import java.sql.SQLException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -39,9 +40,17 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     return response.body(problem);
   }
 
-  /** Одновременные запросы, которые остановило ограничение базы. Текст ошибки содержит данные. */
+  /**
+   * Одновременные запросы, которые остановило ограничение базы. Класс 22 это недопустимое значение,
+   * например нулевой символ в тексте: ошибка того, кто отправил запрос.
+   */
   @ExceptionHandler(DataIntegrityViolationException.class)
   ProblemDetail conflict(DataIntegrityViolationException e) {
+    if (e.getMostSpecificCause() instanceof SQLException sql
+        && sql.getSQLState() != null
+        && sql.getSQLState().startsWith("22")) {
+      return ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
+    }
     log.warn("Data integrity violation");
     ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.CONFLICT);
     problem.setProperty("code", "conflict");

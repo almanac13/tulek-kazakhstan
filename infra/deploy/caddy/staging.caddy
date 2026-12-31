@@ -1,0 +1,5 @@
+# Staging видят только свои, поисковики его не индексируют.
+header X-Robots-Tag "noindex, nofollow"
+basic_auth {
+	{$STAGING_USER} {$STAGING_PASSWORD_HASH}
+}

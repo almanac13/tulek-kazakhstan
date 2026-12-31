@@ -13,4 +13,9 @@
     outline: 3px solid var(--color-brand);
     outline-offset: 3px;
   }
+
+  /* Сюда ведёт ссылка «Перейти к содержимому», рамка вокруг всей страницы не нужна. */
+  main:focus {
+    outline: none;
+  }
 }

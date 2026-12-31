@@ -1,8 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
-import { Button, FormError, useSubmit } from "./form";
+import { Button, FormError, useOpener, useSubmit } from "./form";
 import { useRouter } from "@/i18n/navigation";
 import { send } from "@/lib/api-client";
 
@@ -25,13 +24,13 @@ export function ConfirmButton({
 }) {
   const t = useTranslations("common");
   const router = useRouter();
-  const [confirming, setConfirming] = useState(false);
+  const confirmation = useOpener();
   const { pending, error, run } = useSubmit();
 
   return (
     <div className="space-y-3">
       <FormError code={error} />
-      {confirming ? (
+      {confirmation.isOpen ? (
         <div className="flex flex-wrap gap-3">
           <Button
             variant="danger"
@@ -40,7 +39,7 @@ export function ConfirmButton({
             onClick={() =>
               run(async () => {
                 await send(method, path);
-                setConfirming(false);
+                confirmation.close();
                 if (next) router.push(next);
                 router.refresh();
               })
@@ -48,12 +47,17 @@ export function ConfirmButton({
           >
             {confirmLabel}
           </Button>
-          <Button variant="plain" onClick={() => setConfirming(false)}>
+          <Button variant="plain" onClick={confirmation.close}>
             {t("cancel")}
           </Button>
         </div>
       ) : (
-        <Button variant="plain" aria-label={`${label}: ${subject}`} onClick={() => setConfirming(true)}>
+        <Button
+          variant="plain"
+          autoFocus={confirmation.autoFocus}
+          aria-label={`${label}: ${subject}`}
+          onClick={confirmation.open}
+        >
           {label}
         </Button>
       )}

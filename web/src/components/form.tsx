@@ -34,6 +34,20 @@ export function useSubmit() {
   };
 }
 
+/**
+ * Кнопка, вместо которой открывается форма или подтверждение. После закрытия фокус возвращается на
+ * кнопку, иначе с клавиатуры место на странице теряется.
+ */
+export function useOpener() {
+  const [state, setState] = useState<"initial" | "open" | "closed">("initial");
+  return {
+    isOpen: state === "open",
+    open: () => setState("open"),
+    close: () => setState("closed"),
+    autoFocus: state === "closed",
+  };
+}
+
 export function text(data: FormData, name: string): string {
   return String(data.get(name) ?? "").trim();
 }

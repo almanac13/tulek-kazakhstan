@@ -39,7 +39,7 @@ public class ApiException extends RuntimeException {
     return new ApiException(HttpStatus.CONFLICT, code, 0);
   }
 
-  static ApiException tooManyRequests(Duration retryAfter) {
+  public static ApiException tooManyRequests(Duration retryAfter) {
     return new ApiException(
         HttpStatus.TOO_MANY_REQUESTS, "too_many_requests", retryAfter.toSeconds());
   }

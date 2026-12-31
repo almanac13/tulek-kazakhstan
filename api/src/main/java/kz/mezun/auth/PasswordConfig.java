@@ -8,9 +8,13 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 @Configuration(proxyBeanMethods = false)
 class PasswordConfig {
 
+  /** Пароль считает процессор, поэтому больше одного на ядро сразу не ускоряет. */
+  static final int AT_ONCE = Runtime.getRuntime().availableProcessors();
+
   /** Argon2id. */
   @Bean
   PasswordEncoder passwordEncoder() {
-    return Argon2PasswordEncoder.defaultsForSpringSecurity_v5_8();
+    return new LimitedPasswordEncoder(
+        Argon2PasswordEncoder.defaultsForSpringSecurity_v5_8(), AT_ONCE);
   }
 }

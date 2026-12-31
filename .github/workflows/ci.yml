@@ -48,6 +48,14 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Образы, staging и копии на этой машине
+        run: infra/deploy/smoke-test.sh
+
   e2e:
     needs: [api, web]
     runs-on: ubuntu-latest

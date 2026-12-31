@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { Button, FormError, useSubmit } from "@/components/form";
+import { Button, FormError, useOpener, useSubmit } from "@/components/form";
 import { useRouter } from "@/i18n/navigation";
 import { post, type Schemas } from "@/lib/api-client";
 
@@ -11,7 +11,7 @@ const LIFETIME_DAYS = 90;
 export function RotateCode({ schoolId, schoolName }: { schoolId: string; schoolName: string }) {
   const t = useTranslations("codes");
   const router = useRouter();
-  const [confirming, setConfirming] = useState(false);
+  const confirmation = useOpener();
   const [code, setCode] = useState<string | null>(null);
   const { pending, error, run } = useSubmit();
 
@@ -20,7 +20,7 @@ export function RotateCode({ schoolId, schoolName }: { schoolId: string; schoolN
       lifetimeDays: LIFETIME_DAYS,
     });
     setCode(created.code);
-    setConfirming(false);
+    confirmation.close();
     router.refresh();
   }
 
@@ -35,17 +35,22 @@ export function RotateCode({ schoolId, schoolName }: { schoolId: string; schoolN
         )}
       </div>
       <FormError code={error} />
-      {confirming ? (
+      {confirmation.isOpen ? (
         <div className="flex flex-wrap gap-3">
-          <Button variant="danger" pending={pending} onClick={() => run(rotate)}>
+          <Button variant="danger" autoFocus pending={pending} onClick={() => run(rotate)}>
             {t("confirm")}
           </Button>
-          <Button variant="plain" onClick={() => setConfirming(false)}>
+          <Button variant="plain" onClick={confirmation.close}>
             {t("cancel")}
           </Button>
         </div>
       ) : (
-        <Button variant="plain" aria-label={`${t("rotate")}: ${schoolName}`} onClick={() => setConfirming(true)}>
+        <Button
+          variant="plain"
+          autoFocus={confirmation.autoFocus}
+          aria-label={`${t("rotate")}: ${schoolName}`}
+          onClick={confirmation.open}
+        >
           {t("rotate")}
         </Button>
       )}

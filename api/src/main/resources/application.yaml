@@ -8,6 +8,10 @@ spring:
     url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB}
     username: ${POSTGRES_USER}
     password: ${POSTGRES_PASSWORD}
+    hikari:
+      data-source-properties:
+        # Иначе текст ошибки базы содержит отвергнутую строку: email, имя.
+        logServerErrorDetail: false
   jpa:
     open-in-view: false
     hibernate:

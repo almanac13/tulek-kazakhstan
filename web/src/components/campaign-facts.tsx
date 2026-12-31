@@ -22,9 +22,10 @@ export function CampaignFacts({ campaign }: { campaign: Facts }) {
       <p className="font-medium">
         {t("raised", { raised: format.number(raisedKzt), goal: format.number(goalKzt) })}
       </p>
-      <div aria-hidden className="h-2 max-w-md overflow-hidden rounded-full bg-slate-200">
-        <div className="h-full bg-brand" style={{ width: `${share}%` }} />
-      </div>
+      {/* SVG, а не style: встроенные стили запрещает Content-Security-Policy. */}
+      <svg aria-hidden className="h-2 w-full max-w-md rounded-full bg-slate-200">
+        <rect width={`${share}%`} height="100%" className="fill-brand" />
+      </svg>
       <p className="text-slate-600">
         {reportedAt
           ? t("reportedAt", { date: format.dateTime(new Date(reportedAt), { dateStyle: "long" }) })

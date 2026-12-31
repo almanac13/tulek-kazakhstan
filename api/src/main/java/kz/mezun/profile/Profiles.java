@@ -1,5 +1,6 @@
 package kz.mezun.profile;
 
+import java.time.Duration;
 import java.util.Base64;
 import java.util.Collection;
 import java.util.LinkedHashMap;
@@ -10,6 +11,7 @@ import java.util.stream.Collectors;
 import kz.mezun.audit.AuditLog;
 import kz.mezun.common.ApiException;
 import kz.mezun.common.PersonalData;
+import kz.mezun.common.RateLimiter;
 import kz.mezun.file.Photos;
 import kz.mezun.membership.AccessService;
 import kz.mezun.membership.ApplicantNames;
@@ -21,23 +23,29 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Service
 public class Profiles implements ApplicantNames, PersonalData {
 
+  /** Распаковка фото занимает процессор и память. */
+  private static final int UPLOADS_PER_HOUR = 20;
+
   private final ProfileStore store;
   private final Photos photos;
   private final AccessService access;
   private final AuditLog audit;
   private final TransactionTemplate transaction;
+  private final RateLimiter limiter;
 
   Profiles(
       ProfileStore store,
       Photos photos,
       AccessService access,
       AuditLog audit,
-      TransactionTemplate transaction) {
+      TransactionTemplate transaction,
+      RateLimiter limiter) {
     this.store = store;
     this.photos = photos;
     this.access = access;
     this.audit = audit;
     this.transaction = transaction;
+    this.limiter = limiter;
   }
 
   @Transactional
@@ -82,6 +90,7 @@ public class Profiles implements ApplicantNames, PersonalData {
 
   void uploadPhoto(byte[] original) {
     UUID userId = access.current().userId();
+    limiter.acquire("photo", userId.toString(), UPLOADS_PER_HOUR, Duration.ofHours(1));
     UUID uploaded = photos.upload(original);
     transaction.executeWithoutResult(status -> {
       photos.attach(uploaded);

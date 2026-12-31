@@ -1,15 +1,14 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
-import { Button, Field, FormError, useSubmit } from "@/components/form";
+import { Button, Field, FormError, useOpener, useSubmit } from "@/components/form";
 import { useRouter } from "@/i18n/navigation";
 import { ApiError, send } from "@/lib/api-client";
 
 export function DeleteAccount() {
   const t = useTranslations();
   const router = useRouter();
-  const [confirming, setConfirming] = useState(false);
+  const confirmation = useOpener();
   const { pending, error, onSubmit } = useSubmit();
 
   async function remove(password: string) {
@@ -28,7 +27,7 @@ export function DeleteAccount() {
     <section className="max-w-prose space-y-3">
       <h2 className="text-xl font-bold">{t("profile.deleteHeading")}</h2>
       <p>{t("profile.deleteBody")}</p>
-      {confirming ? (
+      {confirmation.isOpen ? (
         <form className="max-w-md space-y-4" onSubmit={onSubmit((data) => remove(String(data.get("password"))))}>
           <Field
             label={t("profile.deletePassword")}
@@ -44,13 +43,13 @@ export function DeleteAccount() {
             <Button type="submit" variant="danger" pending={pending}>
               {t("profile.deleteConfirm")}
             </Button>
-            <Button variant="plain" onClick={() => setConfirming(false)}>
+            <Button variant="plain" onClick={confirmation.close}>
               {t("common.cancel")}
             </Button>
           </div>
         </form>
       ) : (
-        <Button variant="danger" onClick={() => setConfirming(true)}>
+        <Button variant="danger" autoFocus={confirmation.autoFocus} onClick={confirmation.open}>
           {t("profile.delete")}
         </Button>
       )}

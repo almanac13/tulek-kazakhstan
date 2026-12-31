@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { Button, FormError, SelectField, text, TextAreaField, useSubmit } from "./form";
+import { Button, FormError, SelectField, text, TextAreaField, useOpener, useSubmit } from "./form";
 import { post, type Schemas } from "@/lib/api-client";
 import { REPORT_REASONS } from "@/lib/enums";
 
@@ -18,19 +18,25 @@ export function ReportForm({
   subject: string;
 }) {
   const t = useTranslations();
-  const [state, setState] = useState<"closed" | "open" | "sent">("closed");
+  const [sent, setSent] = useState(false);
+  const form = useOpener();
   const { pending, error, onSubmit } = useSubmit();
 
-  if (state === "sent") {
+  if (sent) {
     return (
       <p role="status" className="font-medium text-brand">
         {t("report.sent")}
       </p>
     );
   }
-  if (state === "closed") {
+  if (!form.isOpen) {
     return (
-      <Button variant="plain" aria-label={`${t("report.open")}: ${subject}`} onClick={() => setState("open")}>
+      <Button
+        variant="plain"
+        autoFocus={form.autoFocus}
+        aria-label={`${t("report.open")}: ${subject}`}
+        onClick={form.open}
+      >
         {t("report.open")}
       </Button>
     );
@@ -47,7 +53,7 @@ export function ReportForm({
           comment: text(data, "comment") || null,
         };
         await post("/reports", body);
-        setState("sent");
+        setSent(true);
       })}
     >
       <p>{t("report.who")}</p>
@@ -65,7 +71,7 @@ export function ReportForm({
         <Button type="submit" pending={pending}>
           {t("report.send")}
         </Button>
-        <Button variant="plain" onClick={() => setState("closed")}>
+        <Button variant="plain" onClick={form.close}>
           {t("common.cancel")}
         </Button>
       </div>

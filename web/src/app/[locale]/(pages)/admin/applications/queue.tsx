@@ -1,14 +1,17 @@
 "use client";
 
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { Button, Field, FormError, text, useSubmit } from "@/components/form";
+import { Button, Field, FormError, text, useOpener, useSubmit } from "@/components/form";
 import { useRouter } from "@/i18n/navigation";
 import { post, type Schemas } from "@/lib/api-client";
 
 type Application = Schemas["ApplicationView"];
 
-export function Queue({ items }: { items: Application[] }) {
+/** Дату форматирует сервер: казахские даты в браузере и в Node.js выглядят по-разному. */
+type Item = Application & { submitted: string };
+
+export function Queue({ items }: { items: Item[] }) {
   const t = useTranslations("queue");
   const router = useRouter();
   const [note, setNote] = useState("");
@@ -43,10 +46,9 @@ export function Queue({ items }: { items: Application[] }) {
   );
 }
 
-function QueueItem({ item, onDecided }: { item: Application; onDecided: (result: Application) => void }) {
+function QueueItem({ item, onDecided }: { item: Item; onDecided: (result: Application) => void }) {
   const t = useTranslations();
-  const format = useFormatter();
-  const [rejecting, setRejecting] = useState(false);
+  const rejection = useOpener();
   const { pending, error, run, onSubmit } = useSubmit();
   const place = { school: item.schoolName, year: String(item.graduationYear) };
 
@@ -63,14 +65,10 @@ function QueueItem({ item, onDecided }: { item: Application; onDecided: (result:
             ? t("queue.detailsClass", { ...place, className: item.className })
             : t("queue.details", place)}
         </p>
-        <p className="text-sm text-slate-600">
-          {t("queue.submitted", {
-            date: format.dateTime(new Date(item.submittedAt), { dateStyle: "medium", timeStyle: "short" }),
-          })}
-        </p>
+        <p className="text-sm text-slate-600">{t("queue.submitted", { date: item.submitted })}</p>
       </div>
       <FormError code={error} />
-      {rejecting ? (
+      {rejection.isOpen ? (
         <form
           className="max-w-md space-y-3"
           onSubmit={onSubmit((data) => decide({ decision: "reject", reason: text(data, "reason") }))}
@@ -80,7 +78,7 @@ function QueueItem({ item, onDecided }: { item: Application; onDecided: (result:
             <Button type="submit" variant="danger" pending={pending}>
               {t("queue.rejectSubmit")}
             </Button>
-            <Button variant="plain" onClick={() => setRejecting(false)}>
+            <Button variant="plain" onClick={rejection.close}>
               {t("queue.cancel")}
             </Button>
           </div>
@@ -96,8 +94,9 @@ function QueueItem({ item, onDecided }: { item: Application; onDecided: (result:
           </Button>
           <Button
             variant="plain"
+            autoFocus={rejection.autoFocus}
             aria-label={`${t("queue.reject")}: ${item.fullName}`}
-            onClick={() => setRejecting(true)}
+            onClick={rejection.open}
           >
             {t("queue.reject")}
           </Button>

@@ -1,11 +1,12 @@
 import { useTranslations } from "next-intl";
+import { PageTitle } from "@/components/page";
 import { Link } from "@/i18n/navigation";
 
 export default function NotFound() {
   const t = useTranslations("notFound");
   return (
     <>
-      <h1 className="text-3xl font-bold">{t("heading")}</h1>
+      <PageTitle>{t("heading")}</PageTitle>
       <Link href="/" className="mt-6 inline-block py-2 text-brand underline">
         {t("home")}
       </Link>

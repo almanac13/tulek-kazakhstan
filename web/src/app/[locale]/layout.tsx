@@ -13,7 +13,8 @@ type Props = { children: ReactNode; params: Promise<{ locale: string }> };
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");
-  return { title: t("title"), description: t("description") };
+  // title ставит PageTitle: у каждой страницы свой.
+  return { description: t("description") };
 }
 
 export default async function LocaleLayout({ children, params }: Props) {
@@ -25,6 +26,12 @@ export default async function LocaleLayout({ children, params }: Props) {
     <html lang={locale}>
       <body className="min-h-dvh bg-white font-sans text-slate-900 antialiased">
         <NextIntlClientProvider>
+          <a
+            href="#content"
+            className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-10 focus:rounded-md focus:bg-brand focus:px-5 focus:py-3 focus:font-medium focus:text-white"
+          >
+            {t("skip")}
+          </a>
           <header className="border-b-4 border-sun">
             <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-3">
               <Link href="/" className="py-2 text-lg font-bold text-brand">
@@ -36,7 +43,7 @@ export default async function LocaleLayout({ children, params }: Props) {
               </Suspense>
             </div>
           </header>
-          <main className="mx-auto max-w-3xl px-4 py-10">{children}</main>
+          <main id="content" tabIndex={-1} className="mx-auto max-w-3xl px-4 py-10">{children}</main>
         </NextIntlClientProvider>
       </body>
     </html>
